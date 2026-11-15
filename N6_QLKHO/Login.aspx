@@ -84,7 +84,7 @@
                     </div>
 
                     <div class="pt-3 mt-4 d-flex justify-content-between align-items-center small brand-panel-footer">
-                        <span>&copy; <%: DateTime.Now.Year %> N6 WMS - Bản quyền thuộc Nhóm 6</span>
+                        <span>&copy; <%: DateTime.Now.Year %> N6 WMS - Bản quyền Nhóm 6</span>
                         <span>Phiên bản Enterprise 2.4</span>
                     </div>
                 </div>

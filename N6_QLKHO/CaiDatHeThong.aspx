@@ -30,9 +30,6 @@
         <!-- Panel nội dung quản trị (chỉ hiển thị cho ADMIN) -->
         <asp:Panel ID="pnlNoiDungQuanTri" runat="server">
 
-        <!-- Khung chứa thông báo (toast) -->
-        <div id="khungThongBaoCaiDat" class="toast-container position-fixed top-0 end-0 p-3 toast-container-wms"></div>
-
         <!-- Thanh tiêu đề trang -->
         <div class="wms-topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-3">
@@ -49,10 +46,7 @@
                     <i class="fa-solid fa-users-gear"></i>
                     <span>Quản lý tài khoản</span>
                 </a>
-                <button type="button" class="btn btn-primary btn-icon fw-semibold px-3 py-2 shadow-sm" onclick="luuCaiDatDemo()">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Lưu cấu hình</span>
-                </button>
+                <asp:Button ID="btnLuuCauHinh" runat="server" Text="Lưu cấu hình" CssClass="btn btn-primary btn-icon fw-semibold px-3 py-2 shadow-sm" OnClick="btnLuuCauHinh_Click" />
             </div>
         </div>
 
@@ -72,24 +66,24 @@
                     <div class="p-4">
                         <div class="row g-3">
                             <div class="col-12 col-md-8">
-                                <label for="cfgTenDonVi" class="form-label-wms">Tên hệ thống / Đơn vị chủ quản</label>
-                                <input type="text" id="cfgTenDonVi" class="form-control" value="HỆ THỐNG QUẢN LÝ KHO VẬT TƯ (N6_QLKHO)" />
+                                <label for="<%= txtTenDonVi.ClientID %>" class="form-label-wms">Tên hệ thống / Đơn vị chủ quản</label>
+                                <asp:TextBox ID="txtTenDonVi" runat="server" CssClass="form-control" MaxLength="200" />
                             </div>
                             <div class="col-12 col-md-4">
-                                <label for="cfgMaKho" class="form-label-wms">Mã kho trung tâm</label>
-                                <input type="text" id="cfgMaKho" class="form-control readonly-user" value="KHO-TT-N6" readonly="readonly" />
+                                <label for="<%= txtMaKho.ClientID %>" class="form-label-wms">Mã kho trung tâm</label>
+                                <asp:TextBox ID="txtMaKho" runat="server" CssClass="form-control readonly-user" ReadOnly="true" MaxLength="50" />
                             </div>
                             <div class="col-12 col-md-6">
-                                <label for="cfgBoPhan" class="form-label-wms">Bộ phận phụ trách</label>
-                                <input type="text" id="cfgBoPhan" class="form-control" value="Bộ phận Kho vận &amp; Cung ứng vật tư" />
+                                <label for="<%= txtBoPhan.ClientID %>" class="form-label-wms">Bộ phận phụ trách</label>
+                                <asp:TextBox ID="txtBoPhan" runat="server" CssClass="form-control" MaxLength="200" />
                             </div>
                             <div class="col-12 col-md-6">
-                                <label for="cfgHotline" class="form-label-wms">Số điện thoại liên hệ</label>
-                                <input type="text" id="cfgHotline" class="form-control" value="0939 686 868" />
+                                <label for="<%= txtHotline.ClientID %>" class="form-label-wms">Số điện thoại liên hệ</label>
+                                <asp:TextBox ID="txtHotline" runat="server" CssClass="form-control" MaxLength="50" />
                             </div>
                             <div class="col-12">
-                                <label for="cfgDiaChiKho" class="form-label-wms">Địa chỉ kho lưu trữ</label>
-                                <input type="text" id="cfgDiaChiKho" class="form-control" value="Khu Công Nghiệp &amp; Kho Vận N6, TP. Cần Thơ" />
+                                <label for="<%= txtDiaChiKho.ClientID %>" class="form-label-wms">Địa chỉ kho lưu trữ</label>
+                                <asp:TextBox ID="txtDiaChiKho" runat="server" CssClass="form-control" MaxLength="300" />
                             </div>
                         </div>
                     </div>
@@ -107,38 +101,38 @@
                     <div class="p-4">
                         <div class="row g-3">
                             <div class="col-6 col-md-4">
-                                <label for="cfgPrefixPN" class="form-label-wms">Tiền tố Phiếu Nhập</label>
+                                <label for="<%= txtPrefixPN.ClientID %>" class="form-label-wms">Tiền tố Phiếu Nhập</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
-                                    <input type="text" id="cfgPrefixPN" class="form-control fw-semibold" value="PN" />
+                                    <asp:TextBox ID="txtPrefixPN" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
                                 </div>
                             </div>
                             <div class="col-6 col-md-4">
-                                <label for="cfgPrefixPX" class="form-label-wms">Tiền tố Phiếu Xuất</label>
+                                <label for="<%= txtPrefixPX.ClientID %>" class="form-label-wms">Tiền tố Phiếu Xuất</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
-                                    <input type="text" id="cfgPrefixPX" class="form-control fw-semibold" value="PX" />
+                                    <asp:TextBox ID="txtPrefixPX" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
                                 </div>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label for="cfgPrefixDH" class="form-label-wms">Tiền tố Đơn Hàng</label>
+                                <label for="<%= txtPrefixDH.ClientID %>" class="form-label-wms">Tiền tố Đơn Hàng</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
-                                    <input type="text" id="cfgPrefixDH" class="form-control fw-semibold" value="DH" />
+                                    <asp:TextBox ID="txtPrefixDH" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
-                                <label for="cfgNguongTonToiThieu" class="form-label-wms">Ngưỡng cảnh báo tồn kho thấp</label>
+                                <label for="<%= txtNguongTonToiThieu.ClientID %>" class="form-label-wms">Ngưỡng cảnh báo tồn kho thấp</label>
                                 <div class="input-group">
-                                    <input type="number" id="cfgNguongTonToiThieu" class="form-control" value="10" min="1" />
+                                    <asp:TextBox ID="txtNguongTonToiThieu" runat="server" CssClass="form-control" TextMode="Number" min="1" />
                                     <span class="input-group-text">Đơn vị</span>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6">
-                                <label for="cfgCanhBaoHanDung" class="form-label-wms">Cảnh báo trước khi hết hạn</label>
+                                <label for="<%= txtCanhBaoHanDung.ClientID %>" class="form-label-wms">Cảnh báo trước khi hết hạn</label>
                                 <div class="input-group">
-                                    <input type="number" id="cfgCanhBaoHanDung" class="form-control" value="30" min="1" />
+                                    <asp:TextBox ID="txtCanhBaoHanDung" runat="server" CssClass="form-control" TextMode="Number" min="1" />
                                     <span class="input-group-text">Ngày</span>
                                 </div>
                             </div>
@@ -146,20 +140,20 @@
                             <div class="col-12 pt-2">
                                 <div class="bg-light border rounded-3 p-3 d-flex flex-column gap-2">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="swChongAmKho" checked="checked" />
-                                        <label class="form-check-label fw-semibold text-dark" for="swChongAmKho">
+                                        <asp:CheckBox ID="chkChongAmKho" runat="server" />
+                                        <label class="form-check-label fw-semibold text-dark" for="<%= chkChongAmKho.ClientID %>">
                                             Chặn xuất kho vượt quá tồn thực tế (Chống âm kho tự động)
                                         </label>
                                     </div>
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="swAutoUpdateOrder" checked="checked" />
-                                        <label class="form-check-label fw-semibold text-dark" for="swAutoUpdateOrder">
+                                        <asp:CheckBox ID="chkAutoUpdateOrder" runat="server" />
+                                        <label class="form-check-label fw-semibold text-dark" for="<%= chkAutoUpdateOrder.ClientID %>">
                                             Tự động chuyển trạng thái Đơn Đặt Hàng sang "Đã xuất kho" khi lập Phiếu Xuất
                                         </label>
                                     </div>
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="swPrintA4" checked="checked" />
-                                        <label class="form-check-label fw-semibold text-dark" for="swPrintA4">
+                                        <asp:CheckBox ID="chkPrintA4" runat="server" />
+                                        <label class="form-check-label fw-semibold text-dark" for="<%= chkPrintA4.ClientID %>">
                                             Định dạng in chứng từ khổ A4 chuẩn Mẫu 01-VT / 02-VT và hỗ trợ xuất Excel / Word
                                         </label>
                                     </div>
@@ -263,24 +257,4 @@
         </asp:Panel>
 
     </div>
-
-    <script>
-        function luuCaiDatDemo() {
-            var khung = document.getElementById('khungThongBaoCaiDat');
-            if (!khung) return;
-
-            var el = document.createElement('div');
-            el.className = 'toast align-items-center border-0 text-bg-success';
-            el.setAttribute('role', 'status');
-            el.setAttribute('aria-live', 'polite');
-            el.setAttribute('aria-atomic', 'true');
-            el.innerHTML = '<div class="d-flex"><div class="toast-body"><i class="fa-solid fa-circle-check me-2"></i>Đã lưu thông số cấu hình hệ thống thành công!</div>' +
-                '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button></div>';
-            khung.appendChild(el);
-            el.addEventListener('hidden.bs.toast', function () { el.remove(); });
-            if (window.bootstrap) {
-                new bootstrap.Toast(el, { autohide: true, delay: 3500 }).show();
-            }
-        }
-    </script>
 </asp:Content>

@@ -15,6 +15,15 @@ namespace N6_QLKHO
     {
 
         /// <summary>
+        /// btnThemNCC control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlButton btnThemNCC;
+
+        /// <summary>
         /// lblThongBao control.
         /// </summary>
         /// <remarks>
@@ -58,6 +67,15 @@ namespace N6_QLKHO
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvNhaCungCap;
+
+        /// <summary>
+        /// phModalsAdmin control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phModalsAdmin;
 
         /// <summary>
         /// txtMaNCC control.

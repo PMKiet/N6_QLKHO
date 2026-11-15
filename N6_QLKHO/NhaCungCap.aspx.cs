@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -19,6 +20,13 @@ namespace N6_QLKHO
         // =====================================================================
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
+
+            ApDungPhanQuyenGiaoDien();
+
             // Cấu hình ràng buộc nhập số cho các ô số điện thoại ở mọi phiên tải trang
             CauHinhSoDienThoai();
 
@@ -26,6 +34,26 @@ namespace N6_QLKHO
             if (!IsPostBack)
             {
                 BindGrid();
+            }
+        }
+
+        private void ApDungPhanQuyenGiaoDien()
+        {
+            bool isAdmin = AuthHelper.IsAdmin();
+
+            if (btnThemNCC != null)
+            {
+                btnThemNCC.Visible = isAdmin;
+            }
+
+            if (phModalsAdmin != null)
+            {
+                phModalsAdmin.Visible = isAdmin;
+            }
+
+            if (gvNhaCungCap != null && gvNhaCungCap.Columns.Count > 5)
+            {
+                gvNhaCungCap.Columns[5].Visible = isAdmin;
             }
         }
         // =====================================================================
@@ -38,6 +66,7 @@ namespace N6_QLKHO
             TextBox[] cacOSdt = { txtSoDienThoai, txtSuaSoDienThoai };
             foreach (TextBox tb in cacOSdt)
             {
+                if (tb == null) continue;
                 tb.MaxLength = 11;
                 tb.Attributes["inputmode"] = "numeric"; // Hiển thị bàn phím số trên thiết bị di động
                 // Chặn gõ các ký tự không phải số từ bàn phím (mã ASCII từ 48 đến 57 tương ứng từ '0' đến '9')
@@ -92,27 +121,37 @@ namespace N6_QLKHO
         // Nạp danh sách nhà cung cấp lên GridView (có hỗ trợ lọc theo từ khóa tìm kiếm)
         private void BindGrid(string keyword = "")
         {
+            string safeKeyword = (keyword ?? string.Empty).Trim();
             string query = "SELECT RTRIM(LTRIM(MaNCC)) AS MaNCC, TenNCC, DiaChi, SoDienThoai, Email FROM NhaCungCap";
             SqlParameter[] parameters = null;
 
-            if (!string.IsNullOrEmpty(keyword))
+            if (!string.IsNullOrEmpty(safeKeyword))
             {
                 query += " WHERE MaNCC LIKE @kw OR TenNCC LIKE @kw OR SoDienThoai LIKE @kw";
                 parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@kw", "%" + keyword + "%")
+                    new SqlParameter("@kw", "%" + safeKeyword + "%")
                 };
             }
 
             query += " ORDER BY MaNCC";
 
-            gvNhaCungCap.DataSource = DatabaseHelper.ExecuteQuery(query, parameters);
+            DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
+            int pageSize = gvNhaCungCap.PageSize > 0 ? gvNhaCungCap.PageSize : 10;
+            int maxPageIndex = dt.Rows.Count > 0 ? (dt.Rows.Count - 1) / pageSize : 0;
+            if (gvNhaCungCap.PageIndex > maxPageIndex)
+            {
+                gvNhaCungCap.PageIndex = maxPageIndex;
+            }
+
+            gvNhaCungCap.DataSource = dt;
             gvNhaCungCap.DataBind();
         }
 
         // Xử lý sự kiện bấm nút Tìm kiếm
         protected void btnSearch_Click(object sender, EventArgs e)
         {
+            gvNhaCungCap.PageIndex = 0;
             BindGrid(txtSearch.Text.Trim());
         }
 
@@ -120,13 +159,27 @@ namespace N6_QLKHO
         protected void btnReset_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
+            gvNhaCungCap.PageIndex = 0;
             BindGrid();
+        }
+
+        // Xử lý phân trang trên GridView
+        protected void gvNhaCungCap_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvNhaCungCap.PageIndex = e.NewPageIndex >= 0 ? e.NewPageIndex : 0;
+            BindGrid(txtSearch.Text.Trim());
         }
         // =====================================================================
         // 5. CHỨC NĂNG THÊM MỚI NHÀ CUNG CẤP (CREATE)
         // =====================================================================
         protected void btnLuuNCC_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.IsAdmin())
+            {
+                HienThiThongBao(AuthHelper.AccessDeniedMessage, "danger");
+                return;
+            }
+
             string maNCC = txtMaNCC.Text.Trim();
             string tenNCC = txtTenNCC.Text.Trim();
             string sdt = txtSoDienThoai.Text.Trim();
@@ -136,7 +189,7 @@ namespace N6_QLKHO
             // Kiểm tra các trường dữ liệu bắt buộc không được bỏ trống
             if (string.IsNullOrEmpty(maNCC) || string.IsNullOrEmpty(tenNCC) || string.IsNullOrEmpty(sdt))
             {
-                HienThiThongBao("Vui lòng điền đầy đủ các thông tin bắt buộc (*)", "danger");
+                HienThiThongBao("Vui lòng điền đầy đủ các thông tin bắt buộc (*)", "danger", true);
                 MoModalThem();
                 return;
             }
@@ -144,7 +197,7 @@ namespace N6_QLKHO
             // Kiểm tra định dạng tính hợp lệ của số điện thoại bằng Regex (phòng trường hợp người dùng lách luật qua mặt trình duyệt)
             if (!RegexSDT.IsMatch(sdt))
             {
-                HienThiThongBao("Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 hoặc 11 chữ số (không chứa chữ cái).", "danger");
+                HienThiThongBao("Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 hoặc 11 chữ số (không chứa chữ cái).", "danger", true);
                 MoModalThem();
                 return;
             }
@@ -156,7 +209,7 @@ namespace N6_QLKHO
                     new SqlParameter[] { new SqlParameter("@Ma", maNCC) });
                 if (Convert.ToInt32(checkCount) > 0)
                 {
-                    HienThiThongBao("Mã nhà cung cấp \"" + maNCC + "\" đã tồn tại trong hệ thống!", "danger");
+                    HienThiThongBao("Mã nhà cung cấp \"" + maNCC + "\" đã tồn tại trong hệ thống!", "danger", true);
                     MoModalThem();
                     return;
                 }
@@ -186,7 +239,7 @@ namespace N6_QLKHO
             }
             catch (Exception ex)
             {
-                HienThiThongBao("Lỗi khi thêm nhà cung cấp: " + DatabaseHelper.LayThongBaoLoi(ex), "danger");
+                HienThiThongBao("Lỗi khi thêm nhà cung cấp: " + DatabaseHelper.LayThongBaoLoi(ex), "danger", true);
                 MoModalThem();
             }
         }
@@ -197,6 +250,12 @@ namespace N6_QLKHO
         {
             if (e.CommandName == "EditItem")
             {
+                if (!AuthHelper.IsAdmin())
+                {
+                    HienThiThongBao(AuthHelper.AccessDeniedMessage, "danger");
+                    return;
+                }
+
                 // Khi bấm nút Sửa (icon bút): lấy mã nhà cung cấp, truy vấn lấy thông tin cũ đổ vào modal sửa rồi mở modal lên
                 string maNCC = Convert.ToString(e.CommandArgument).Trim();
                 string query = "SELECT * FROM NhaCungCap WHERE RTRIM(LTRIM(MaNCC)) = @Ma";
@@ -222,20 +281,42 @@ namespace N6_QLKHO
             }
             else if (e.CommandName == "DeleteItem")
             {
-                // Khi bấm nút Xóa (icon thùng rác): thực hiện xóa nhà cung cấp theo mã tương ứng
+                if (!AuthHelper.IsAdmin())
+                {
+                    HienThiThongBao(AuthHelper.AccessDeniedMessage, "danger");
+                    return;
+                }
+
+                // Khi bấm nút Xóa (icon thùng rác): kiểm tra lịch sử phiếu nhập trước khi xóa
                 string maNCC = Convert.ToString(e.CommandArgument).Trim();
                 try
                 {
+                    int refCount = Convert.ToInt32(DatabaseHelper.ExecuteScalar(
+                        "SELECT COUNT(1) FROM PhieuNhap WHERE RTRIM(LTRIM(MaNCC)) = @MaNCC",
+                        new SqlParameter[] { new SqlParameter("@MaNCC", maNCC) }));
+
+                    if (refCount > 0)
+                    {
+                        HienThiThongBao("Không thể xóa nhà cung cấp " + maNCC + " vì đã phát sinh " + refCount + " phiếu nhập kho liên quan!", "danger");
+                        return;
+                    }
+
                     string query = "DELETE FROM NhaCungCap WHERE RTRIM(LTRIM(MaNCC)) = @Ma";
                     SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@Ma", maNCC) };
-                    DatabaseHelper.ExecuteNonQuery(query, parameters);
-                    HienThiThongBao("Đã xóa nhà cung cấp " + maNCC + " thành công!", "success");
+                    int affected = DatabaseHelper.ExecuteNonQuery(query, parameters);
                     BindGrid(txtSearch.Text.Trim());
+                    if (affected == 0)
+                    {
+                        HienThiThongBao("Nhà cung cấp " + maNCC + " không còn tồn tại trong hệ thống.", "danger");
+                    }
+                    else
+                    {
+                        HienThiThongBao("Đã xóa nhà cung cấp " + maNCC + " thành công!", "success");
+                    }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    // Bắt lỗi ràng buộc khóa ngoại nếu nhà cung cấp này đang được sử dụng ở bảng phiếu nhập
-                    HienThiThongBao("Không thể xóa do nhà cung cấp này đang có phiếu nhập liên quan!", "danger");
+                    HienThiThongBao("Không thể xóa nhà cung cấp " + maNCC + ": " + DatabaseHelper.LayThongBaoLoi(ex), "danger");
                 }
             }
         }
@@ -244,6 +325,12 @@ namespace N6_QLKHO
         // =====================================================================
         protected void btnLuuSuaNCC_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.IsAdmin())
+            {
+                HienThiThongBao(AuthHelper.AccessDeniedMessage, "danger");
+                return;
+            }
+
             string maNCC = txtSuaMaNCC.Text.Trim();
             string tenNCC = txtSuaTenNCC.Text.Trim();
             string sdt = txtSuaSoDienThoai.Text.Trim();
@@ -253,7 +340,7 @@ namespace N6_QLKHO
             // Kiểm tra các trường thông tin bắt buộc trong form sửa
             if (string.IsNullOrEmpty(tenNCC) || string.IsNullOrEmpty(sdt))
             {
-                HienThiThongBao("Tên và số điện thoại không được để trống!", "danger");
+                HienThiThongBao("Tên và số điện thoại không được để trống!", "danger", true);
                 MoModalSua(); // Giữ form sửa tiếp tục mở để người dùng nhập bù thông tin
                 return;
             }
@@ -261,7 +348,7 @@ namespace N6_QLKHO
             // Kiểm tra lại tính hợp lệ của số điện thoại sau khi sửa
             if (!RegexSDT.IsMatch(sdt))
             {
-                HienThiThongBao("Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 hoặc 11 chữ số (không chứa chữ cái).", "danger");
+                HienThiThongBao("Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 hoặc 11 chữ số (không chứa chữ cái).", "danger", true);
                 MoModalSua(); // Giữ form sửa mở để người dùng chỉnh sửa lại
                 return;
             }
@@ -278,15 +365,22 @@ namespace N6_QLKHO
                     new SqlParameter("@Email", email)
                 };
 
-                DatabaseHelper.ExecuteNonQuery(query, parameters);
-                HienThiThongBao("Cập nhật thông tin nhà cung cấp " + maNCC + " thành công!", "success");
+                int n = DatabaseHelper.ExecuteNonQuery(query, parameters);
                 BindGrid(txtSearch.Text.Trim());
+                DongModalSua(); // Đóng Modal Sửa
 
-                DongModalSua(); // Đóng Modal Sửa sau khi cập nhật thành công
+                if (n == 0)
+                {
+                    HienThiThongBao("Nhà cung cấp " + maNCC + " không còn tồn tại nên không thể cập nhật!", "danger");
+                }
+                else
+                {
+                    HienThiThongBao("Cập nhật thông tin nhà cung cấp " + maNCC + " thành công!", "success");
+                }
             }
             catch (Exception ex)
             {
-                HienThiThongBao("Lỗi khi cập nhật nhà cung cấp: " + DatabaseHelper.LayThongBaoLoi(ex), "danger");
+                HienThiThongBao("Lỗi khi cập nhật nhà cung cấp: " + DatabaseHelper.LayThongBaoLoi(ex), "danger", true);
                 MoModalSua(); // Giữ modal mở nếu xảy ra lỗi ngoại lệ CSDL
             }
         }
@@ -296,6 +390,12 @@ namespace N6_QLKHO
         // Tải lại nguyên bản dữ liệu cũ từ cơ sở dữ liệu đổ ngược lại vào các ô nhập trong modal (hủy các thay đổi đang nhập dở)
         protected void btnLamMoiSua_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.IsAdmin())
+            {
+                HienThiThongBao(AuthHelper.AccessDeniedMessage, "danger");
+                return;
+            }
+
             string maNCC = txtSuaMaNCC.Text.Trim();
             string query = "SELECT * FROM NhaCungCap WHERE RTRIM(LTRIM(MaNCC)) = @Ma";
             SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@Ma", maNCC) };
@@ -308,20 +408,49 @@ namespace N6_QLKHO
                 txtSuaSoDienThoai.Text = row["SoDienThoai"].ToString();
                 txtSuaEmail.Text = row["Email"].ToString();
                 txtSuaDiaChi.Text = row["DiaChi"].ToString();
+                MoModalSua(); // Giữ modal mở sau khi reset
             }
-
-            MoModalSua(); // Giữ modal mở sau khi reset
+            else
+            {
+                HienThiThongBao("Nhà cung cấp " + maNCC + " không còn tồn tại trong hệ thống.", "danger");
+                DongModalSua();
+                BindGrid(txtSearch.Text.Trim());
+            }
         }
         // =====================================================================
         // 9. HÀM HIỂN THỊ THÔNG BÁO TRẠNG THÁI (NOTIFICATION HELPER)
         // =====================================================================
         // Tạo khung HTML cảnh báo Bootstrap động để thông báo thành công hoặc lỗi cho người dùng
-        private void HienThiThongBao(string message, string type)
+        private void HienThiThongBao(string message, string type, bool showToast = false)
         {
-            lblThongBao.Text = $"<div class='alert alert-{type} alert-dismissible fade show' role='alert'>" +
-                               $"<i class='fa-solid fa-circle-exclamation me-2'></i> {message}" +
+            string safeType = HttpUtility.HtmlAttributeEncode(type ?? "danger");
+            string safeMessage = HttpUtility.HtmlEncode(message ?? "");
+
+            lblThongBao.Text = $"<div class='alert alert-{safeType} alert-dismissible fade show' role='alert'>" +
+                               $"<i class='fa-solid fa-circle-exclamation me-2'></i> {safeMessage}" +
                                $"<button type='button' class='btn-close' data-bs-dismiss='alert' aria-label='Close'></button>" +
                                $"</div>";
+
+            if (showToast)
+            {
+                string msgJs = HttpUtility.JavaScriptStringEncode(message ?? "");
+                string typeJs = HttpUtility.JavaScriptStringEncode(type ?? "danger");
+
+                string js =
+                    "var d = document.createElement('div');" +
+                    "d.className = 'alert alert-" + typeJs + " alert-dismissible fade show shadow';" +
+                    "d.setAttribute('role', 'alert');" +
+                    "d.style.cssText = 'position:fixed;top:20px;right:20px;z-index:2000;max-width:420px;';" +
+                    "d.appendChild(document.createTextNode('" + msgJs + "'));" +
+                    "var b = document.createElement('button');" +
+                    "b.type = 'button'; b.className = 'btn-close';" +
+                    "b.setAttribute('data-bs-dismiss', 'alert'); b.setAttribute('aria-label', 'Close');" +
+                    "d.appendChild(b);" +
+                    "document.body.appendChild(d);" +
+                    "setTimeout(function () { if (d.parentNode) { d.parentNode.removeChild(d); } }, 5000);";
+
+                ChayScriptSauKhiTaiTrang("ToastThongBao", js);
+            }
         }
     }
 }

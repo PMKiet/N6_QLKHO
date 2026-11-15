@@ -219,8 +219,8 @@
                 <div class="card-body p-4 p-md-5">
                     <div class="row border-bottom pb-3 mb-4 align-items-center">
                         <div class="col-7">
-                            <div class="fw-bold text-uppercase text-primary fs-6">HỆ THỐNG QUẢN LÝ KHO VẬT TƯ (N6_QLKHO)</div>
-                            <div class="text-muted small">Bộ phận Kho vận &amp; Xuất hàng</div>
+                            <div class="fw-bold text-uppercase text-primary fs-6"><asp:Literal ID="litTenDonVi" runat="server"></asp:Literal></div>
+                            <div class="text-muted small"><asp:Literal ID="litBoPhan" runat="server"></asp:Literal></div>
                         </div>
                         <div class="col-5 text-end">
                             <div class="fw-bold small">Mẫu số: 02 - VT</div>
@@ -393,6 +393,10 @@
                     capNhatPreviewGia();
                 }
             };
+
+            if ($(ID_GIA) && $(ID_GIA).value) {
+                capNhatPreviewGia();
+            }
         })();
     </script>
 

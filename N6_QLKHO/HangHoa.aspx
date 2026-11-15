@@ -21,12 +21,15 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemHang">
+                <button id="btnThemHangHoa" runat="server" type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemHang">
                     <i class="fa-solid fa-plus"></i>
                     <span>Thêm Hàng Hóa Mới</span>
                 </button>
             </div>
         </div>
+
+        <!-- THÔNG BÁO TRẠNG THÁI -->
+        <asp:Label ID="lblThongBao" runat="server" CssClass="d-block" EnableViewState="false" Visible="false"></asp:Label>
 
         <!-- KHUNG TÌM KIẾM & LỌC DỮ LIỆU -->
         <div class="wms-card">
@@ -66,37 +69,42 @@
                     <i class="fa-solid fa-boxes-stacked"></i>
                     <span>Danh Sách Hàng Hóa Trong Hệ Thống</span>
                 </h5>
-                <span class="badge badge-soft-secondary"><i class="fa-solid fa-table-list me-1"></i>Dữ liệu danh mục</span>
+                <span class="badge badge-soft-secondary"><i class="fa-solid fa-table-list me-1"></i>Phân trang 10 dòng/trang</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <asp:GridView ID="gvHangHoa" runat="server" CssClass="table table-custom table-hover mb-0 align-middle" 
-                        AutoGenerateColumns="false" DataKeyNames="MaHangHoa" OnRowCommand="gvHangHoa_RowCommand" GridLines="None">
+                        AutoGenerateColumns="false" DataKeyNames="MaHangHoa"
+                        AllowPaging="true" PageSize="10"
+                        PagerStyle-CssClass="pager-custom" PagerStyle-HorizontalAlign="Center"
+                        OnRowCommand="gvHangHoa_RowCommand"
+                        OnPageIndexChanging="gvHangHoa_PageIndexChanging"
+                        GridLines="None">
                         <Columns>
                             <asp:TemplateField HeaderText="Mã Hàng" ItemStyle-Width="130px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
-                                    <span class="sku-badge"><%# Eval("MaHangHoa") %></span>
+                                    <span class="sku-badge"><%#: Eval("MaHangHoa") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Tên Hàng Hóa">
                                 <ItemTemplate>
-                                    <span class="fw-semibold text-dark"><%# Eval("TenHangHoa") %></span>
+                                    <span class="fw-semibold text-dark"><%#: Eval("TenHangHoa") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Loại Hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
-                                    <span class="badge badge-category"><%# Eval("TenLoai") %></span>
+                                    <span class="badge badge-category"><%#: Eval("TenLoai") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:BoundField DataField="DonViTinh" HeaderText="Đơn Vị Tính" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap fw-medium text-secondary" />
                             <asp:TemplateField HeaderText="Đơn Giá" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums">
                                 <ItemTemplate>
-                                    <span class="text-success fw-bold tabular-nums"><%# Eval("DonGia", "{0:N0}") %> VND</span>
+                                    <span class="text-success fw-bold tabular-nums"><%#: Eval("DonGia", "{0:N0}") %> VND</span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Hạn Sử Dụng" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
                                 <ItemTemplate>
-                                    <span class="badge badge-soft-secondary tabular-nums"><i class="fa-regular fa-calendar-days me-1"></i><%# Eval("HanSuDung", "{0:dd/MM/yyyy}") %></span>
+                                    <span class="badge badge-soft-secondary tabular-nums"><i class="fa-regular fa-calendar-days me-1"></i><%#: Eval("HanSuDung", "{0:dd/MM/yyyy}") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
@@ -112,13 +120,14 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>
+                        <PagerSettings Mode="NumericFirstLast" PageButtonCount="5" FirstPageText="&laquo;" LastPageText="&raquo;" />
                         <EmptyDataTemplate>
                             <div class="empty-state">
                                 <div class="empty-state-icon">
                                     <i class="fa-solid fa-box-open"></i>
                                 </div>
                                 <div class="fw-semibold text-dark mb-1">Không tìm thấy dữ liệu hàng hóa</div>
-                                <p class="small text-muted mb-0">Chưa có sản phẩm phù hợp với bộ lọc hoặc danh mục đang trống. Hãy bấm <strong>Thêm Hàng Hóa Mới</strong> để khởi tạo.</p>
+                                <p class="small text-muted mb-0">Chưa có sản phẩm phù hợp với bộ lọc hoặc danh mục đang trống.</p>
                             </div>
                         </EmptyDataTemplate>
                     </asp:GridView>
@@ -126,6 +135,7 @@
             </div>
         </div>
 
+        <asp:PlaceHolder ID="phModalsAdmin" runat="server">
         <!-- MODAL THÊM MỚI HÀNG HÓA -->
         <div class="modal fade" id="modalThemHang" tabindex="-1" aria-labelledby="modalThemHangLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -141,11 +151,11 @@
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Mã Hàng Hóa <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtMaHang" runat="server" CssClass="form-control" Placeholder="VD: HH001"></asp:TextBox>
+                                <asp:TextBox ID="txtMaHang" runat="server" CssClass="form-control" MaxLength="10" Placeholder="VD: HH001"></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Tên Hàng Hóa <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtTenHang" runat="server" CssClass="form-control" Placeholder="VD: Khẩu trang y tế..."></asp:TextBox>
+                                <asp:TextBox ID="txtTenHang" runat="server" CssClass="form-control" MaxLength="150" Placeholder="VD: Khẩu trang y tế..."></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Loại Hàng Hóa <span class="text-danger">*</span></label>
@@ -154,7 +164,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Đơn Vị Tính <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtDonViTinh" runat="server" CssClass="form-control" Placeholder="Hộp, Cái, Thùng, Lốc..."></asp:TextBox>
+                                <asp:TextBox ID="txtDonViTinh" runat="server" CssClass="form-control" MaxLength="20" Placeholder="Hộp, Cái, Thùng, Lốc..."></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Đơn Giá (VNĐ) <span class="text-danger">*</span></label>
@@ -193,7 +203,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Tên Hàng Hóa <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtSuaTenHang" runat="server" CssClass="form-control" Placeholder="Nhập tên hàng hóa..."></asp:TextBox>
+                                <asp:TextBox ID="txtSuaTenHang" runat="server" CssClass="form-control" MaxLength="150" Placeholder="Nhập tên hàng hóa..."></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Loại Hàng Hóa <span class="text-danger">*</span></label>
@@ -202,7 +212,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Đơn Vị Tính <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtSuaDonViTinh" runat="server" CssClass="form-control" Placeholder="Hộp, Cái, Thùng..."></asp:TextBox>
+                                <asp:TextBox ID="txtSuaDonViTinh" runat="server" CssClass="form-control" MaxLength="20" Placeholder="Hộp, Cái, Thùng..."></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Đơn Giá (VNĐ) <span class="text-danger">*</span></label>
@@ -224,6 +234,7 @@
                 </div>
             </div>
         </div>
+        </asp:PlaceHolder>
 
     </div>
 </asp:Content>

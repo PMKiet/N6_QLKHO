@@ -16,5 +16,19 @@ namespace N6_QLKHO
         protected global::System.Web.UI.WebControls.Label lblThongBao;
         protected global::System.Web.UI.WebControls.Panel pnlCamTruyCap;
         protected global::System.Web.UI.WebControls.Panel pnlNoiDungQuanTri;
+        protected global::System.Web.UI.WebControls.Button btnLuuCauHinh;
+        protected global::System.Web.UI.WebControls.TextBox txtTenDonVi;
+        protected global::System.Web.UI.WebControls.TextBox txtMaKho;
+        protected global::System.Web.UI.WebControls.TextBox txtBoPhan;
+        protected global::System.Web.UI.WebControls.TextBox txtHotline;
+        protected global::System.Web.UI.WebControls.TextBox txtDiaChiKho;
+        protected global::System.Web.UI.WebControls.TextBox txtPrefixPN;
+        protected global::System.Web.UI.WebControls.TextBox txtPrefixPX;
+        protected global::System.Web.UI.WebControls.TextBox txtPrefixDH;
+        protected global::System.Web.UI.WebControls.TextBox txtNguongTonToiThieu;
+        protected global::System.Web.UI.WebControls.TextBox txtCanhBaoHanDung;
+        protected global::System.Web.UI.WebControls.CheckBox chkChongAmKho;
+        protected global::System.Web.UI.WebControls.CheckBox chkAutoUpdateOrder;
+        protected global::System.Web.UI.WebControls.CheckBox chkPrintA4;
     }
 }

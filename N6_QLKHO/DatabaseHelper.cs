@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Web;
+using System.Web.Script.Serialization;
 using System.Web.UI;
 using System.Text;
 using System.Data;
@@ -548,6 +550,171 @@ namespace N6_QLKHO
             res.Flush();
             res.SuppressContent = true;
             HttpContext.Current.ApplicationInstance.CompleteRequest();
+        }
+    }
+
+    /// <summary>
+    /// Dữ liệu cấu hình hệ thống lưu trữ tại ~/App_Data/system_config.json.
+    /// </summary>
+    public class SystemConfigData
+    {
+        public string TenDonVi { get; set; }
+        public string MaKho { get; set; }
+        public string BoPhan { get; set; }
+        public string Hotline { get; set; }
+        public string DiaChiKho { get; set; }
+        public string PrefixPN { get; set; }
+        public string PrefixPX { get; set; }
+        public string PrefixDH { get; set; }
+        public int NguongTonToiThieu { get; set; }
+        public int CanhBaoHanDung { get; set; }
+        public bool ChongAmKho { get; set; }
+        public bool AutoUpdateOrder { get; set; }
+        public bool PrintA4 { get; set; }
+
+        public SystemConfigData()
+        {
+            TenDonVi = "HỆ THỐNG QUẢN LÝ KHO VẬT TƯ (N6_QLKHO)";
+            MaKho = "KHO-TT-N6";
+            BoPhan = "Bộ phận Kho vận & Cung ứng vật tư";
+            Hotline = "0939 686 868";
+            DiaChiKho = "Khu Công Nghiệp & Kho Vận N6, TP. Cần Thơ";
+            PrefixPN = "PN";
+            PrefixPX = "PX";
+            PrefixDH = "DH";
+            NguongTonToiThieu = 10;
+            CanhBaoHanDung = 30;
+            ChongAmKho = true;
+            AutoUpdateOrder = true;
+            PrintA4 = true;
+        }
+    }
+
+    /// <summary>
+    /// Lớp tiện ích đọc/ghi cấu hình hệ thống an toàn luồng (thread-safe) vào ~/App_Data/system_config.json.
+    /// </summary>
+    public static class SystemConfigHelper
+    {
+        private static readonly object _syncLock = new object();
+        private const string ConfigVirtualPath = "~/App_Data/system_config.json";
+
+        /// <summary>
+        /// Trả về đường dẫn vật lý tới tập tin cấu hình ~/App_Data/system_config.json.
+        /// </summary>
+        public static string GetConfigFilePath()
+        {
+            var ctx = HttpContext.Current;
+            if (ctx != null && ctx.Server != null)
+            {
+                return ctx.Server.MapPath(ConfigVirtualPath);
+            }
+
+            string hostedPath = System.Web.Hosting.HostingEnvironment.MapPath(ConfigVirtualPath);
+            if (!string.IsNullOrEmpty(hostedPath))
+            {
+                return hostedPath;
+            }
+
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data", "system_config.json");
+        }
+
+        /// <summary>
+        /// Đọc cấu hình hệ thống từ ~/App_Data/system_config.json; trả về giá trị mặc định nếu chưa có hoặc lỗi định dạng.
+        /// </summary>
+        public static SystemConfigData Load()
+        {
+            lock (_syncLock)
+            {
+                string path = GetConfigFilePath();
+                if (!File.Exists(path))
+                {
+                    return new SystemConfigData();
+                }
+
+                try
+                {
+                    string json = File.ReadAllText(path, Encoding.UTF8);
+                    if (string.IsNullOrWhiteSpace(json))
+                    {
+                        return new SystemConfigData();
+                    }
+
+                    var serializer = new JavaScriptSerializer();
+                    var data = serializer.Deserialize<SystemConfigData>(json);
+                    return Normalize(data);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError("[SystemConfigHelper] Lỗi đọc cấu hình: " + ex);
+                    return new SystemConfigData();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Lưu cấu hình hệ thống vào ~/App_Data/system_config.json (tự tạo thư mục App_Data nếu chưa tồn tại).
+        /// </summary>
+        public static void Save(SystemConfigData config)
+        {
+            if (config == null)
+            {
+                throw new ArgumentNullException(nameof(config));
+            }
+
+            SystemConfigData normalized = Normalize(config);
+
+            lock (_syncLock)
+            {
+                string path = GetConfigFilePath();
+                string directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                var serializer = new JavaScriptSerializer();
+                string json = serializer.Serialize(normalized);
+                string tempPath = path + ".tmp";
+
+                try
+                {
+                    File.WriteAllText(tempPath, json, new UTF8Encoding(false));
+                    File.Copy(tempPath, path, true);
+                }
+                finally
+                {
+                    if (File.Exists(tempPath))
+                    {
+                        try { File.Delete(tempPath); } catch { /* bỏ qua lỗi dọn file tạm */ }
+                    }
+                }
+            }
+        }
+
+        private static SystemConfigData Normalize(SystemConfigData data)
+        {
+            var defaults = new SystemConfigData();
+            if (data == null)
+            {
+                return defaults;
+            }
+
+            return new SystemConfigData
+            {
+                TenDonVi = string.IsNullOrWhiteSpace(data.TenDonVi) ? defaults.TenDonVi : data.TenDonVi.Trim(),
+                MaKho = string.IsNullOrWhiteSpace(data.MaKho) ? defaults.MaKho : data.MaKho.Trim(),
+                BoPhan = data.BoPhan == null ? defaults.BoPhan : data.BoPhan.Trim(),
+                Hotline = data.Hotline == null ? defaults.Hotline : data.Hotline.Trim(),
+                DiaChiKho = data.DiaChiKho == null ? defaults.DiaChiKho : data.DiaChiKho.Trim(),
+                PrefixPN = string.IsNullOrWhiteSpace(data.PrefixPN) ? defaults.PrefixPN : data.PrefixPN.Trim(),
+                PrefixPX = string.IsNullOrWhiteSpace(data.PrefixPX) ? defaults.PrefixPX : data.PrefixPX.Trim(),
+                PrefixDH = string.IsNullOrWhiteSpace(data.PrefixDH) ? defaults.PrefixDH : data.PrefixDH.Trim(),
+                NguongTonToiThieu = data.NguongTonToiThieu > 0 ? data.NguongTonToiThieu : defaults.NguongTonToiThieu,
+                CanhBaoHanDung = data.CanhBaoHanDung > 0 ? data.CanhBaoHanDung : defaults.CanhBaoHanDung,
+                ChongAmKho = data.ChongAmKho,
+                AutoUpdateOrder = data.AutoUpdateOrder,
+                PrintA4 = data.PrintA4
+            };
         }
     }
 }

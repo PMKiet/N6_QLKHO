@@ -21,12 +21,15 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemLoai">
+                <button id="btnThemLoai" runat="server" type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemLoai">
                     <i class="fa-solid fa-plus"></i>
                     <span>Thêm Loại Hàng Hóa</span>
                 </button>
             </div>
         </div>
+
+        <!-- Label thông báo -->
+        <asp:Label ID="lblThongBao" runat="server" EnableViewState="false" Visible="false"></asp:Label>
 
         <!-- KHUNG TÌM KIẾM -->
         <div class="wms-card">
@@ -78,17 +81,17 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Mã Loại" ItemStyle-Width="140px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
-                                    <span class="sku-badge"><%# Eval("MaLoai") %></span>
+                                    <span class="sku-badge"><%#: Eval("MaLoai") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Tên Loại Hàng Hóa" ItemStyle-Width="280px">
                                 <ItemTemplate>
-                                    <span class="fw-semibold text-dark"><%# Eval("TenLoai") %></span>
+                                    <span class="fw-semibold text-dark"><%#: Eval("TenLoai") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Mô Tả Chi Tiết">
                                 <ItemTemplate>
-                                    <span class="text-secondary small"><%# Eval("MoTa") %></span>
+                                    <span class="text-secondary small"><%#: Eval("MoTa") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
@@ -107,13 +110,14 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>
+                        <PagerSettings Mode="NumericFirstLast" PageButtonCount="5" FirstPageText="&laquo;" LastPageText="&raquo;" />
                         <EmptyDataTemplate>
                             <div class="empty-state">
                                 <div class="empty-state-icon">
                                     <i class="fa-solid fa-boxes-stacked"></i>
                                 </div>
                                 <div class="fw-semibold text-dark mb-1">Không có loại hàng hóa nào trong hệ thống</div>
-                                <p class="small text-muted mb-0">Hãy bấm nút <strong>Thêm Loại Hàng Hóa</strong> ở góc trên để tạo phân nhóm vật tư mới.</p>
+                                <p class="small text-muted mb-0">Chưa có loại hàng hóa nào khớp với bộ lọc hoặc danh sách đang trống.</p>
                             </div>
                         </EmptyDataTemplate>
                     </asp:GridView>
@@ -121,6 +125,7 @@
             </div>
         </div>
 
+        <asp:PlaceHolder ID="phModalsAdmin" runat="server">
         <!-- MODAL THÊM MỚI LOẠI HÀNG HÓA -->
         <div class="modal fade" id="modalThemLoai" tabindex="-1" aria-labelledby="modalThemLoaiLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -195,6 +200,7 @@
                 </div>
             </div>
         </div>
+        </asp:PlaceHolder>
 
     </div>
 </asp:Content>

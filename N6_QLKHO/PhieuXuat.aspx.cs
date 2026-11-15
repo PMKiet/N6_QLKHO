@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -19,9 +20,8 @@ namespace N6_QLKHO
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["MaNhanVien"] == null)
+            if (!AuthHelper.RequireLogin(this))
             {
-                Response.Redirect("Login.aspx");
                 return;
             }
 
@@ -31,9 +31,11 @@ namespace N6_QLKHO
             if (!IsPostBack)
             {
                 txtNgayXuat.Text = DateTime.Today.ToString("yyyy-MM-dd");
+                NapThongTinDonVi();
                 try
                 {
                     LoadDropdownData();
+                    ApDungHangHoaTuQueryString();
                     txtMaPhieuXuat.Text = GoiYMaPhieu();
                 }
                 catch (Exception ex)
@@ -44,6 +46,56 @@ namespace N6_QLKHO
             }
 
             DangKyBangGiaMacDinh();
+        }
+
+        private void NapThongTinDonVi()
+        {
+            SystemConfigData cfg = SystemConfigHelper.Load();
+            litTenDonVi.Text = Server.HtmlEncode(cfg != null ? cfg.TenDonVi : string.Empty);
+            litBoPhan.Text = Server.HtmlEncode(cfg != null ? cfg.BoPhan : string.Empty);
+        }
+
+        // Hỗ trợ nhận ?mahh=... (hoặc ?ma=...) khi chuyển sang từ Tồn kho / Cảnh báo
+        private void ApDungHangHoaTuQueryString()
+        {
+            string maHang = (Request.QueryString["mahh"] ?? Request.QueryString["ma"] ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(maHang))
+            {
+                return;
+            }
+
+            ListItem match = ddlHangHoa.Items.FindByValue(maHang);
+            if (match == null)
+            {
+                foreach (ListItem item in ddlHangHoa.Items)
+                {
+                    if (string.Equals(item.Value, maHang, StringComparison.OrdinalIgnoreCase))
+                    {
+                        match = item;
+                        break;
+                    }
+                }
+            }
+
+            if (match == null || string.IsNullOrEmpty(match.Value))
+            {
+                return;
+            }
+
+            ddlHangHoa.ClearSelection();
+            match.Selected = true;
+
+            object giaObj = DatabaseHelper.ExecuteScalar(
+                "SELECT DonGia FROM HangHoa WHERE RTRIM(LTRIM(MaHangHoa)) = @MaHH",
+                new SqlParameter[] { new SqlParameter("@MaHH", match.Value) });
+            if (giaObj != null && giaObj != DBNull.Value)
+            {
+                decimal donGia = Convert.ToDecimal(giaObj);
+                if (donGia >= DON_GIA_TOI_THIEU && donGia <= DON_GIA_TOI_DA)
+                {
+                    txtDonGiaXuat.Text = Math.Round(donGia, 0).ToString("0", CultureInfo.InvariantCulture);
+                }
+            }
         }
 
         // 1. Nạp dữ liệu danh mục cho các Dropdown
@@ -71,18 +123,85 @@ namespace N6_QLKHO
             ddlHangHoa.Items.Insert(0, new ListItem("-- Chọn hàng hóa cần xuất --", ""));
         }
 
-        // Gợi ý mã phiếu kế tiếp (PX01, PX02, ...)
+        private static string ChuanHoaPrefix(string rawPrefix, string fallbackPrefix)
+        {
+            string cleaned = Regex.Replace((rawPrefix ?? string.Empty).Trim(), "[^A-Za-z0-9_-]", "").ToUpperInvariant();
+            if (string.IsNullOrEmpty(cleaned))
+            {
+                cleaned = fallbackPrefix;
+            }
+            if (cleaned.Length > 8)
+            {
+                cleaned = cleaned.Substring(0, 8);
+            }
+            return cleaned;
+        }
+
+        // Gợi ý mã phiếu kế tiếp theo tiền tố cấu hình (VD: PX01, PX02, ...)
         private string GoiYMaPhieu()
         {
-            object kq = DatabaseHelper.ExecuteScalar(
-                "SELECT ISNULL(MAX(CASE WHEN MaPhieuXuat LIKE 'PX[0-9]%' AND MaPhieuXuat NOT LIKE 'PX%[^0-9]%' " +
-                "THEN CAST(SUBSTRING(MaPhieuXuat, 3, 8) AS int) END), 0) + 1 FROM PhieuXuat");
-            int so = 1;
-            if (kq != null && kq != DBNull.Value)
+            SystemConfigData cfg = SystemConfigHelper.Load();
+            string prefix = ChuanHoaPrefix(cfg != null ? cfg.PrefixPX : null, "PX");
+
+            DataTable dt = DatabaseHelper.ExecuteQuery(
+                "SELECT RTRIM(LTRIM(MaPhieuXuat)) AS Ma FROM PhieuXuat " +
+                "WHERE LEFT(RTRIM(LTRIM(MaPhieuXuat)), @Len) = @Prefix",
+                new SqlParameter[]
+                {
+                    new SqlParameter("@Len", SqlDbType.Int) { Value = prefix.Length },
+                    new SqlParameter("@Prefix", SqlDbType.VarChar, 10) { Value = prefix }
+                });
+
+            int maxSo = 0;
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DataRow r in dt.Rows)
             {
-                so = Convert.ToInt32(kq);
+                string ma = Convert.ToString(r["Ma"]).Trim();
+                existing.Add(ma);
+                if (ma.Length > prefix.Length && ma.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    string suffix = ma.Substring(prefix.Length);
+                    int num;
+                    if (int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out num) && num > maxSo)
+                    {
+                        maxSo = num;
+                    }
+                }
             }
-            return "PX" + so.ToString("D2");
+
+            int nextSo = maxSo + 1;
+            for (int i = 0; i < 1000; i++)
+            {
+                string soStr = nextSo < 100
+                    ? nextSo.ToString("D2", CultureInfo.InvariantCulture)
+                    : nextSo.ToString(CultureInfo.InvariantCulture);
+
+                string activePrefix = prefix;
+                if (activePrefix.Length + soStr.Length > 10)
+                {
+                    activePrefix = activePrefix.Substring(0, Math.Max(1, 10 - soStr.Length));
+                }
+
+                string candidate = activePrefix + soStr;
+                if (candidate.Length <= 10 && !existing.Contains(candidate))
+                {
+                    if (string.Equals(activePrefix, prefix, StringComparison.Ordinal))
+                    {
+                        return candidate;
+                    }
+
+                    object exists = DatabaseHelper.ExecuteScalar(
+                        "SELECT COUNT(1) FROM PhieuXuat WHERE MaPhieuXuat = @Ma",
+                        new SqlParameter[] { new SqlParameter("@Ma", candidate) });
+                    if (Convert.ToInt32(exists) == 0)
+                    {
+                        return candidate;
+                    }
+                }
+                nextSo++;
+            }
+
+            return prefix + "01";
         }
 
         // Đưa bảng giá bán mặc định xuống trình duyệt
@@ -181,6 +300,10 @@ namespace N6_QLKHO
         // 3. Nút Thêm dòng
         protected void btnThemDong_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             lblThongBao.Text = "";
 
             try
@@ -281,6 +404,10 @@ namespace N6_QLKHO
         // 4. Xóa dòng trong bảng chi tiết tạm
         protected void gvChiTietPhieuXuat_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             if (e.CommandName != "XoaDong")
             {
                 return;
@@ -375,8 +502,13 @@ namespace N6_QLKHO
         // 6. Nút "Xem trước phiếu"
         protected void btnXemTruoc_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             try
             {
+                NapThongTinDonVi();
                 string loi = KiemTraThongTinPhieu();
                 if (loi != null)
                 {
@@ -440,12 +572,20 @@ namespace N6_QLKHO
         // 7. Quay lại chỉnh sửa
         protected void btnQuayLai_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             ChuyenCheDo(false);
         }
 
         // 8. Xác nhận lập phiếu
         protected void btnLuuPhieuXuat_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             try
             {
                 string loi = KiemTraThongTinPhieu();
@@ -472,6 +612,9 @@ namespace N6_QLKHO
                 {
                     tongTien += Convert.ToDecimal(r["SoLuongXuat"]) * Convert.ToDecimal(r["DonGiaXuat"]);
                 }
+
+                SystemConfigData cfg = SystemConfigHelper.Load();
+                bool autoUpdateOrder = cfg == null || cfg.AutoUpdateOrder;
 
                 DatabaseHelper.ExecuteTransaction(delegate (SqlConnection conn, SqlTransaction tran)
                 {
@@ -511,10 +654,11 @@ namespace N6_QLKHO
                             cmd.ExecuteNonQuery();
                         }
 
-                        TruTonKho(conn, tran, maHH, tenHH, sl);
+                        // Luôn trừ tồn FEFO, ghi nhận chi tiết lô xuất và chống âm kho bất kể cấu hình ChongAmKho
+                        TruTonKho(conn, tran, maPX, maHH, tenHH, sl);
                     }
 
-                    if (maDonHang != null)
+                    if (maDonHang != null && autoUpdateOrder)
                     {
                         using (SqlCommand cmd = DatabaseHelper.TaoLenh(conn, tran,
                             "UPDATE DonDatHang SET TrangThai = N'Đã xuất kho' WHERE MaDonHang = @MaDH",
@@ -538,8 +682,8 @@ namespace N6_QLKHO
             }
         }
 
-        // Trừ tồn theo nguyên tắc FEFO
-        private void TruTonKho(SqlConnection conn, SqlTransaction tran, string maHH, string tenHH, int canXuat)
+        // Trừ tồn theo nguyên tắc FEFO và ghi nhận chi tiết lô xuất vào ChiTietLoXuat
+        private void TruTonKho(SqlConnection conn, SqlTransaction tran, string maPX, string maHH, string tenHH, int canXuat)
         {
             DataTable cacLo = new DataTable();
             using (SqlCommand cmd = DatabaseHelper.TaoLenh(conn, tran,
@@ -562,16 +706,31 @@ namespace N6_QLKHO
 
                 int ton = Convert.ToInt32(lo["SoLuongTon"]);
                 int tru = Math.Min(ton, conLai);
-
-                using (SqlCommand up = DatabaseHelper.TaoLenh(conn, tran,
-                    "UPDATE TonKho SET SoLuongTon = SoLuongTon - @Tru WHERE MaHangHoa = @Ma AND HanSuDung = @Han",
-                    new SqlParameter("@Tru", tru),
-                    new SqlParameter("@Ma", maHH),
-                    new SqlParameter("@Han", Convert.ToDateTime(lo["HanSuDung"]))))
+                if (tru > 0)
                 {
-                    up.ExecuteNonQuery();
+                    DateTime hanSuDung = Convert.ToDateTime(lo["HanSuDung"]);
+                    using (SqlCommand up = DatabaseHelper.TaoLenh(conn, tran,
+                        "UPDATE TonKho SET SoLuongTon = SoLuongTon - @Tru WHERE MaHangHoa = @Ma AND HanSuDung = @Han",
+                        new SqlParameter("@Tru", tru),
+                        new SqlParameter("@Ma", maHH),
+                        new SqlParameter("@Han", hanSuDung)))
+                    {
+                        up.ExecuteNonQuery();
+                    }
+
+                    using (SqlCommand insLo = DatabaseHelper.TaoLenh(conn, tran,
+                        "INSERT INTO ChiTietLoXuat (MaPhieuXuat, MaHangHoa, HanSuDungLo, SoLuongTru) " +
+                        "VALUES (@MaPX, @Ma, @Han, @Tru)",
+                        new SqlParameter("@MaPX", maPX),
+                        new SqlParameter("@Ma", maHH),
+                        new SqlParameter("@Han", hanSuDung),
+                        new SqlParameter("@Tru", tru)))
+                    {
+                        insLo.ExecuteNonQuery();
+                    }
+
+                    conLai -= tru;
                 }
-                conLai -= tru;
             }
 
             if (conLai > 0)
@@ -595,11 +754,15 @@ namespace N6_QLKHO
             string nguoiLap = Server.HtmlEncode(Convert.ToString(Session["HoTen"]));
             string trangThai = Server.HtmlEncode(ddlTrangThai.SelectedValue);
 
+            SystemConfigData cfg = SystemConfigHelper.Load();
+            string tenDonVi = Server.HtmlEncode(cfg != null ? cfg.TenDonVi : string.Empty);
+            string boPhan = Server.HtmlEncode(cfg != null ? cfg.BoPhan : string.Empty);
+
             decimal tongTien = 0m;
             StringBuilder sb = new StringBuilder();
             sb.Append("<html><head><meta charset='utf-8' /></head><body style='font-family: Times New Roman, Arial, sans-serif; font-size: 13pt;'>");
             sb.Append("<table width='100%' border='0'><tr>");
-            sb.Append("<td><b>HỆ THỐNG QUẢN LÝ KHO VẬT TƯ (N6_QLKHO)</b><br/><i>Bộ phận Kho vận &amp; Xuất hàng</i></td>");
+            sb.Append("<td><b>" + tenDonVi + "</b>" + (string.IsNullOrEmpty(boPhan) ? "" : "<br/><i>" + boPhan + "</i>") + "</td>");
             sb.Append("<td align='right'><b>Mẫu số: 02 - VT</b><br/>Ngày xuất file: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "</td>");
             sb.Append("</tr></table>");
 
@@ -646,6 +809,10 @@ namespace N6_QLKHO
 
         protected void btnXuatExcel_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             string loi = KiemTraThongTinPhieu();
             if (loi != null)
             {
@@ -666,6 +833,10 @@ namespace N6_QLKHO
 
         protected void btnXuatWord_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
             string loi = KiemTraThongTinPhieu();
             if (loi != null)
             {

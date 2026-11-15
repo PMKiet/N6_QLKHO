@@ -12,6 +12,21 @@ namespace N6_QLKHO
 {
     public partial class DonDatHang : System.Web.UI.Page
     {
+        private static readonly Regex MaDonHopLe = new Regex("^[A-Za-z0-9_-]{1,10}$");
+        private bool? _laAdminCache;
+
+        protected bool LaAdmin
+        {
+            get
+            {
+                if (!_laAdminCache.HasValue)
+                {
+                    _laAdminCache = AuthHelper.IsAdmin();
+                }
+                return _laAdminCache.Value;
+            }
+        }
+
         protected string ChiTietJson { get; set; } = "{}";
         protected string GiaHangJson { get; set; } = "{}";
 
@@ -24,6 +39,11 @@ namespace N6_QLKHO
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return;
+            }
+
             TaiGiaHangHoa(); // luôn chạy để JS có bảng giá sau mỗi lần postback
 
             if (!IsPostBack)
@@ -94,8 +114,97 @@ namespace N6_QLKHO
             }
         }
 
+        private static string ChuanHoaPrefix(string rawPrefix, string fallbackPrefix)
+        {
+            string cleaned = Regex.Replace((rawPrefix ?? string.Empty).Trim(), "[^A-Za-z0-9_-]", "").ToUpperInvariant();
+            if (string.IsNullOrEmpty(cleaned))
+            {
+                cleaned = fallbackPrefix;
+            }
+            if (cleaned.Length > 8)
+            {
+                cleaned = cleaned.Substring(0, 8);
+            }
+            return cleaned;
+        }
+
+        // Gợi ý mã đơn hàng tiếp theo dựa trên PrefixDH trong cấu hình hệ thống
+        private string GoiYMaDonHang()
+        {
+            SystemConfigData cfg = SystemConfigHelper.Load();
+            string prefix = ChuanHoaPrefix(cfg != null ? cfg.PrefixDH : null, "DH");
+
+            try
+            {
+                DataTable dt = DatabaseHelper.ExecuteQuery(
+                    "SELECT RTRIM(LTRIM(MaDonHang)) AS Ma FROM DonDatHang " +
+                    "WHERE LEFT(RTRIM(LTRIM(MaDonHang)), @Len) = @Prefix",
+                    new SqlParameter[]
+                    {
+                        new SqlParameter("@Len", SqlDbType.Int) { Value = prefix.Length },
+                        new SqlParameter("@Prefix", SqlDbType.VarChar, 10) { Value = prefix }
+                    });
+
+                int maxSo = 0;
+                var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (DataRow r in dt.Rows)
+                {
+                    string ma = Convert.ToString(r["Ma"]).Trim();
+                    existing.Add(ma);
+                    if (ma.Length > prefix.Length && ma.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        string suffix = ma.Substring(prefix.Length);
+                        int num;
+                        if (int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out num) && num > maxSo)
+                        {
+                            maxSo = num;
+                        }
+                    }
+                }
+
+                int nextSo = maxSo + 1;
+                for (int i = 0; i < 1000; i++)
+                {
+                    string soStr = nextSo < 100
+                        ? nextSo.ToString("D2", CultureInfo.InvariantCulture)
+                        : nextSo.ToString(CultureInfo.InvariantCulture);
+
+                    string activePrefix = prefix;
+                    if (activePrefix.Length + soStr.Length > 10)
+                    {
+                        activePrefix = activePrefix.Substring(0, Math.Max(1, 10 - soStr.Length));
+                    }
+
+                    string candidate = activePrefix + soStr;
+                    if (candidate.Length <= 10 && !existing.Contains(candidate))
+                    {
+                        if (string.Equals(activePrefix, prefix, StringComparison.Ordinal))
+                        {
+                            return candidate;
+                        }
+
+                        object exists = DatabaseHelper.ExecuteScalar(
+                            "SELECT COUNT(1) FROM DonDatHang WHERE MaDonHang = @Ma",
+                            new SqlParameter[] { new SqlParameter("@Ma", candidate) });
+                        if (Convert.ToInt32(exists) == 0)
+                        {
+                            return candidate;
+                        }
+                    }
+                    nextSo++;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError("[DonDatHang] GoiYMaDonHang error: " + ex);
+            }
+
+            return prefix + "01";
+        }
+
         protected void btnTimKiem_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this)) return;
             //tro ve trang dau khi tim kiem
             dpDonHang.SetPageProperties(0, dpDonHang.PageSize, false);
             LoadDanhSachDonHang();
@@ -103,6 +212,7 @@ namespace N6_QLKHO
 
         protected void btnDatLai_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this)) return;
             txtMaDon.Text = string.Empty;
             txtTuNgay.Text = string.Empty;
             txtDenNgay.Text = string.Empty;
@@ -192,6 +302,11 @@ namespace N6_QLKHO
             {
                 ThongBao("Lỗi kết nối hoặc truy xuất cơ sở dữ liệu: " + LoiThanThien(ex), false);
             }
+
+            if (hdMaDonGoiY != null)
+            {
+                hdMaDonGoiY.Value = GoiYMaDonHang();
+            }
         }
 
         private string TaoChuoiJson(DataTable dtDon, DataTable dtChiTiet)
@@ -233,13 +348,22 @@ namespace N6_QLKHO
         }
 
         // =====================================================================
-        //  XÓA
+        //  XÓA (chỉ Quản trị viên / Admin mới được phép xóa đơn hàng)
         // =====================================================================
         protected void lvDonHang_ItemCommand(object sender, ListViewCommandEventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this)) return;
             if (e.CommandName != "XoaDon") return;
 
-            string maDonHang = e.CommandArgument.ToString();
+            if (!AuthHelper.IsAdmin())
+            {
+                _laAdminCache = false;
+                ThongBao(AuthHelper.AccessDeniedMessage + " Chỉ Quản trị viên mới có quyền xóa đơn đặt hàng.", false);
+                LoadDanhSachDonHang();
+                return;
+            }
+
+            string maDonHang = Convert.ToString(e.CommandArgument).Trim();
 
             try
             {
@@ -323,6 +447,8 @@ namespace N6_QLKHO
         // =====================================================================
         protected void btnLuuDon_Click(object sender, EventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this)) return;
+
             string cheDo = hdCheDo.Value == "Sua" ? "Sua" : "Them";
             string maDon = mdMaDon.Text.Trim();
             string tenKhach = mdTenKhach.Text.Trim();
@@ -345,6 +471,10 @@ namespace N6_QLKHO
             if (string.IsNullOrEmpty(maDon))
             {
                 loi = "Mã đơn hàng không được để trống!";
+            }
+            else if ((cheDo == "Them" && !MaDonHopLe.IsMatch(maDon)) || maDon.Length > 10)
+            {
+                loi = "Mã đơn hàng chỉ gồm chữ, số, dấu '-' hoặc '_' và dài tối đa 10 ký tự!";
             }
             else if (!coNgay)
             {
@@ -536,6 +666,7 @@ namespace N6_QLKHO
         //xu ly phan trang
         protected void lvDonHang_PagePropertiesChanging(object sender, PagePropertiesChangingEventArgs e)
         {
+            if (!AuthHelper.RequireLogin(this)) return;
             dpDonHang.SetPageProperties(e.StartRowIndex, e.MaximumRows, false);
             LoadDanhSachDonHang();
         }

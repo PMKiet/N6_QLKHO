@@ -21,7 +21,7 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemNCC">
+                <button id="btnThemNCC" runat="server" type="button" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemNCC">
                     <i class="fa-solid fa-plus"></i>
                     <span>Thêm Nhà Cung Cấp Mới</span>
                 </button>
@@ -64,32 +64,37 @@
                     <i class="fa-solid fa-building-shield"></i>
                     <span>Danh Sách Nhà Cung Cấp</span>
                 </h5>
-                <span class="badge badge-soft-secondary"><i class="fa-solid fa-address-book me-1"></i>Danh bạ đối tác</span>
+                <span class="badge badge-soft-secondary"><i class="fa-solid fa-address-book me-1"></i>Phân trang 10 dòng/trang</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <asp:GridView ID="gvNhaCungCap" runat="server" CssClass="table table-custom table-hover mb-0 align-middle" 
-                        AutoGenerateColumns="false" DataKeyNames="MaNCC" OnRowCommand="gvNhaCungCap_RowCommand" GridLines="None">
+                        AutoGenerateColumns="false" DataKeyNames="MaNCC"
+                        AllowPaging="true" PageSize="10"
+                        PagerStyle-CssClass="pager-custom" PagerStyle-HorizontalAlign="Center"
+                        OnRowCommand="gvNhaCungCap_RowCommand"
+                        OnPageIndexChanging="gvNhaCungCap_PageIndexChanging"
+                        GridLines="None">
                         <Columns>
                             <asp:TemplateField HeaderText="Mã NCC" ItemStyle-Width="120px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
-                                    <span class="sku-badge"><%# Eval("MaNCC") %></span>
+                                    <span class="sku-badge"><%#: Eval("MaNCC") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Tên Nhà Cung Cấp">
                                 <ItemTemplate>
-                                    <span class="fw-semibold text-dark"><%# Eval("TenNCC") %></span>
+                                    <span class="fw-semibold text-dark"><%#: Eval("TenNCC") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Số Điện Thoại" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap tabular-nums">
                                 <ItemTemplate>
-                                    <span class="badge badge-soft-primary tabular-nums"><i class="fa-solid fa-phone me-1"></i><%# Eval("SoDienThoai") %></span>
+                                    <span class="badge badge-soft-primary tabular-nums"><i class="fa-solid fa-phone me-1"></i><%#: Eval("SoDienThoai") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:BoundField DataField="Email" HeaderText="Email" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap text-secondary small" />
                             <asp:TemplateField HeaderText="Địa Chỉ">
                                 <ItemTemplate>
-                                    <span class="text-secondary small"><%# Eval("DiaChi") %></span>
+                                    <span class="text-secondary small"><%#: Eval("DiaChi") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
@@ -105,13 +110,14 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>
+                        <PagerSettings Mode="NumericFirstLast" PageButtonCount="5" FirstPageText="&laquo;" LastPageText="&raquo;" />
                         <EmptyDataTemplate>
                             <div class="empty-state">
                                 <div class="empty-state-icon">
                                     <i class="fa-solid fa-truck-field"></i>
                                 </div>
                                 <div class="fw-semibold text-dark mb-1">Không tìm thấy dữ liệu nhà cung cấp</div>
-                                <p class="small text-muted mb-0">Chưa có nhà cung cấp nào khớp với từ khóa hoặc danh sách đang trống. Hãy bấm <strong>Thêm Nhà Cung Cấp Mới</strong> để bổ sung.</p>
+                                <p class="small text-muted mb-0">Chưa có nhà cung cấp nào khớp với từ khóa hoặc danh sách đang trống.</p>
                             </div>
                         </EmptyDataTemplate>
                     </asp:GridView>
@@ -119,6 +125,7 @@
             </div>
         </div>
 
+        <asp:PlaceHolder ID="phModalsAdmin" runat="server">
         <!-- MODAL THÊM MỚI NHÀ CUNG CẤP -->
         <div class="modal fade" id="modalThemNCC" tabindex="-1" aria-labelledby="modalThemNCCLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -207,6 +214,7 @@
                 </div>
             </div>
         </div>
+        </asp:PlaceHolder>
 
     </div>
 </asp:Content>

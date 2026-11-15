@@ -74,7 +74,9 @@
 
             <!-- Tabs + bảng dữ liệu (vùng này cũng là vùng "In danh sách") -->
             <div class="wms-card print-zone mb-0">
-                <div class="print-only text-center p-3">
+                <div class="print-only text-center p-3 border-bottom mb-2">
+                    <div class="fw-bold text-uppercase text-primary small"><asp:Literal ID="litPrintTenDonVi" runat="server" /></div>
+                    <div class="text-muted small mb-1"><asp:Literal ID="litPrintBoPhan" runat="server" /></div>
                     <h3 class="fw-bold mb-1">LỊCH SỬ GIAO DỊCH KHO</h3>
                     <div class="small fst-italic">In lúc <%= DateTime.Now.ToString("dd/MM/yyyy HH:mm") %></div>
                 </div>
@@ -98,7 +100,12 @@
                     <!-- Tab 1: Nhập kho -->
                     <div class="tab-pane fade show active" id="nhap-content" role="tabpanel" aria-labelledby="nhap-tab">
                         <div class="table-responsive">
-                            <asp:GridView ID="gvPhieuNhap" runat="server" CssClass="table table-custom align-middle mb-0" AutoGenerateColumns="false" GridLines="None" OnRowCommand="gvPhieuNhap_RowCommand">
+                            <asp:GridView ID="gvPhieuNhap" runat="server" CssClass="table table-custom align-middle mb-0" AutoGenerateColumns="false" GridLines="None"
+                                DataKeyNames="MaPhieu"
+                                AllowPaging="true" PageSize="10"
+                                PagerStyle-CssClass="pager-custom no-print" PagerStyle-HorizontalAlign="Center"
+                                OnRowCommand="gvPhieuNhap_RowCommand"
+                                OnPageIndexChanging="gvPhieuNhap_PageIndexChanging">
                                 <Columns>
                                     <asp:TemplateField ItemStyle-CssClass="chk-cell text-center no-print" HeaderStyle-CssClass="chk-cell text-center no-print">
                                         <HeaderTemplate>
@@ -124,16 +131,17 @@
                                                 <asp:LinkButton ID="btnInNhap" runat="server" CssClass="btn btn-light text-primary border shadow-xs" CommandName="InPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
                                                     <i class="fa-solid fa-print"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnDoiTrangThaiNhap" runat="server" CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
+                                                <asp:LinkButton ID="btnDoiTrangThaiNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
                                                     <i class="fa-solid fa-rotate"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnXoaNhap" runat="server" CssClass="btn btn-light text-danger border shadow-xs" CommandName="XoaPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' OnClientClick="return confirm('Bạn có chắc chắn muốn xóa phiếu nhập này?');" ToolTip="Xóa phiếu">
+                                                <asp:LinkButton ID="btnXoaNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-danger border shadow-xs" CommandName="XoaPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' OnClientClick="return confirm('Bạn có chắc chắn muốn hủy phiếu nhập này và hoàn trừ tồn kho các lô tương ứng?');" ToolTip="Hủy phiếu nhập &amp; hoàn trừ tồn kho">
                                                     <i class="fa-regular fa-trash-can"></i>
                                                 </asp:LinkButton>
                                             </div>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
+                                <PagerSettings Mode="NumericFirstLast" PageButtonCount="5" FirstPageText="&laquo;" LastPageText="&raquo;" />
                                 <EmptyDataTemplate>
                                     <div class="empty-state">
                                         <div class="empty-state-icon">
@@ -150,7 +158,12 @@
                     <!-- Tab 2: Xuất kho -->
                     <div class="tab-pane fade" id="xuat-content" role="tabpanel" aria-labelledby="xuat-tab">
                         <div class="table-responsive">
-                            <asp:GridView ID="gvPhieuXuat" runat="server" CssClass="table table-custom align-middle mb-0" AutoGenerateColumns="false" GridLines="None" OnRowCommand="gvPhieuXuat_RowCommand">
+                            <asp:GridView ID="gvPhieuXuat" runat="server" CssClass="table table-custom align-middle mb-0" AutoGenerateColumns="false" GridLines="None"
+                                DataKeyNames="MaPhieu"
+                                AllowPaging="true" PageSize="10"
+                                PagerStyle-CssClass="pager-custom no-print" PagerStyle-HorizontalAlign="Center"
+                                OnRowCommand="gvPhieuXuat_RowCommand"
+                                OnPageIndexChanging="gvPhieuXuat_PageIndexChanging">
                                 <Columns>
                                     <asp:TemplateField ItemStyle-CssClass="chk-cell text-center no-print" HeaderStyle-CssClass="chk-cell text-center no-print">
                                         <HeaderTemplate>
@@ -176,16 +189,23 @@
                                                 <asp:LinkButton ID="btnInXuat" runat="server" CssClass="btn btn-light text-primary border shadow-xs" CommandName="InPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
                                                     <i class="fa-solid fa-print"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnDoiTrangThaiXuat" runat="server" CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
+                                                <asp:LinkButton ID="btnDoiTrangThaiXuat" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
                                                     <i class="fa-solid fa-rotate"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnXoaXuat" runat="server" CssClass="btn btn-light text-danger border shadow-xs" CommandName="XoaPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>' OnClientClick="return confirm('Bạn có chắc chắn muốn xóa phiếu xuất này?');" ToolTip="Xóa phiếu">
+                                                <asp:LinkButton ID="btnXoaXuat" runat="server"
+                                                    Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>'
+                                                    Enabled='<%# Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy")) %>'
+                                                    CssClass='<%# (Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy"))) ? "btn btn-light text-danger border shadow-xs" : "btn btn-light text-muted border shadow-xs opacity-50" %>'
+                                                    CommandName="XoaPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>'
+                                                    OnClientClick='<%# GetXoaPhieuXuatOnClick(Eval("CoTheHuy")) %>'
+                                                    ToolTip='<%# (Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy"))) ? "Hủy phiếu xuất và hoàn trả tồn kho theo lô FEFO" : "Không hỗ trợ xóa phiếu xuất cũ: chứng từ chưa lưu nhật ký lô ChiTietLoXuat" %>'>
                                                     <i class="fa-regular fa-trash-can"></i>
                                                 </asp:LinkButton>
                                             </div>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
+                                <PagerSettings Mode="NumericFirstLast" PageButtonCount="5" FirstPageText="&laquo;" LastPageText="&raquo;" />
                                 <EmptyDataTemplate>
                                     <div class="empty-state">
                                         <div class="empty-state-icon">

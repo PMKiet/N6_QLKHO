@@ -136,7 +136,7 @@
                                         <i class="fa-regular fa-pen-to-square me-1"></i>Sửa
                                     </button>
 
-                                    <asp:Button ID="btnXoa" runat="server" CommandName="XoaDon" CommandArgument='<%# Eval("MaDonHang") %>' Text="Xóa" CssClass="btn btn-sm btn-outline-danger" OnClientClick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?');" />
+                                    <asp:Button ID="btnXoa" runat="server" Visible='<%# LaAdmin %>' CommandName="XoaDon" CommandArgument='<%# Eval("MaDonHang") %>' Text="Xóa" CssClass="btn btn-sm btn-outline-danger" OnClientClick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?');" />
                                 </div>
                             </td>
                         </tr>
@@ -230,10 +230,11 @@
                     <div class="modal-body p-4">
                         <!-- Hidden field để phân biệt chế độ Thêm hay Sửa ở codebehind -->
                         <asp:HiddenField ID="hdCheDo" runat="server" Value="Them" />
+                        <asp:HiddenField ID="hdMaDonGoiY" runat="server" Value="" />
                         <div class="row g-3 mb-4">
                             <div class="col-12 col-md-4">
                                 <label for="mdMaDon" class="form-label-wms">Mã đơn <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="mdMaDon" runat="server" CssClass="form-control" placeholder="VD: DH04" />
+                                <asp:TextBox ID="mdMaDon" runat="server" CssClass="form-control" MaxLength="10" placeholder="VD: DH04" />
                             </div>
                             <div class="col-12 col-md-4">
                                 <label for="mdNgayDat" class="form-label-wms">Ngày đặt <span class="text-danger">*</span></label>
@@ -435,8 +436,10 @@
         function moModalThem() {
             document.getElementById('modalDonDatHangLabel').textContent = 'Thêm đơn đặt hàng';
             document.getElementById('<%= hdCheDo.ClientID %>').value = 'Them';
-            document.getElementById('<%= mdMaDon.ClientID %>').value = '';
-            document.getElementById('<%= mdMaDon.ClientID %>').readOnly = false;
+            var goiY = document.getElementById('<%= hdMaDonGoiY.ClientID %>');
+            var txtMa = document.getElementById('<%= mdMaDon.ClientID %>');
+            txtMa.value = goiY ? (goiY.value || '') : '';
+            txtMa.readOnly = false;
             document.getElementById('<%= mdNgayDat.ClientID %>').value = '';
             document.getElementById('<%= mdTenKhach.ClientID %>').value = '';
             document.getElementById('<%= mdSdt.ClientID %>').value = '';
