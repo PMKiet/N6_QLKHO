@@ -140,9 +140,9 @@
                     </li>
                 </ul>
 
-                <div class="menu-title">Hệ Thống &amp; Admin</div>
+                <div class="menu-title">Hệ Thống &amp; Cảnh Báo</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
+                    <li class="nav-item" id="liQuanTriHeThong" runat="server">
                         <a class="nav-link" data-bs-toggle="collapse" href="#adminSubmenu" role="button" aria-expanded="false" aria-controls="adminSubmenu">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-user-shield main-icon"></i>
@@ -202,19 +202,31 @@
                                 <i class="fa-solid fa-user-check"></i>
                             </span>
                             <span class="user-meta">
-                                <span class="user-name"><%: Session["HoTen"] ?? "Quản Trị Viên" %></span>
-                                <span class="user-role"><%: Session["ChucVu"] ?? "Quản lý kho" %></span>
+                                <span class="user-name"><asp:Literal ID="litUserFullName" runat="server" /></span>
+                                <span class="user-role"><asp:Literal ID="litUserRole" runat="server" /></span>
                             </span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 py-2 rounded-3" aria-labelledby="dropdownUser1">
-                            <li class="px-3 py-2 border-bottom d-sm-none">
-                                <div class="fw-bold small text-dark"><%: Session["HoTen"] ?? "Quản Trị Viên" %></div>
-                                <div class="text-muted small"><%: Session["ChucVu"] ?? "Quản lý kho" %></div>
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-bold small text-dark"><asp:Literal ID="litMobileUserFullName" runat="server" /></div>
+                                <div class="text-muted small"><asp:Literal ID="litMobileUserRole" runat="server" /></div>
                             </li>
-                            <li><a class="dropdown-item py-2 px-3 small" href="~/QuanLyTaiKhoan.aspx" runat="server"><i class="fa-regular fa-id-badge me-2 text-primary"></i> Thông tin tài khoản</a></li>
-                            <li><a class="dropdown-item py-2 px-3 small" href="~/CaiDatHeThong.aspx" runat="server"><i class="fa-solid fa-gear me-2 text-secondary"></i> Cài đặt hệ thống</a></li>
-                            <li><hr class="dropdown-divider my-1" /></li>
-                            <li><a class="dropdown-item py-2 px-3 small text-danger fw-semibold" href="~/Login.aspx" runat="server"><i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất</a></li>
+                            <li id="liDropdownQuanLyTaiKhoan" runat="server">
+                                <a class="dropdown-item py-2 px-3 small" href="~/QuanLyTaiKhoan.aspx" runat="server">
+                                    <i class="fa-solid fa-users-gear me-2 text-primary"></i> Quản lý tài khoản
+                                </a>
+                            </li>
+                            <li id="liDropdownCaiDatHeThong" runat="server">
+                                <a class="dropdown-item py-2 px-3 small" href="~/CaiDatHeThong.aspx" runat="server">
+                                    <i class="fa-solid fa-gear me-2 text-secondary"></i> Cài đặt hệ thống
+                                </a>
+                            </li>
+                            <li id="liDropdownDivider" runat="server"><hr class="dropdown-divider my-1" /></li>
+                            <li>
+                                <asp:LinkButton ID="btnDangXuat" runat="server" CssClass="dropdown-item py-2 px-3 small text-danger fw-semibold" OnClick="btnDangXuat_Click" CausesValidation="false">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất
+                                </asp:LinkButton>
+                            </li>
                         </ul>
                     </div>
                 </div>

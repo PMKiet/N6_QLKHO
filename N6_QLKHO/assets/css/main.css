@@ -563,7 +563,8 @@ body.login-page {
 }
 
 .brand-panel {
-    background-color: var(--sidebar-bg);
+    background: linear-gradient(145deg, #0F172A 0%, #111827 100%);
+    background-color: #0F172A;
     color: #FFFFFF;
     padding: 44px 40px;
     position: relative;
@@ -571,6 +572,30 @@ body.login-page {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+}
+
+.brand-panel h1,
+.brand-panel h2,
+.brand-panel h3,
+.brand-panel h4,
+.brand-panel h5,
+.brand-panel h6,
+.brand-panel .brand-title-text,
+.brand-panel .brand-heading-text,
+.brand-panel .feature-title {
+    color: #FFFFFF !important;
+}
+
+.brand-panel .brand-subtitle,
+.brand-panel .brand-desc-text,
+.brand-panel .feature-desc,
+.brand-panel .text-white-50 {
+    color: #E2E8F0 !important;
+}
+
+.brand-panel .brand-panel-footer,
+.brand-panel .brand-panel-footer span {
+    color: #CBD5E1 !important;
 }
 
 .brand-logo-box {

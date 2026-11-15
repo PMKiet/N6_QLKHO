@@ -29,15 +29,54 @@ namespace N6_QLKHO
         private static readonly Regex RegexSDT = new Regex(@"^0\d{9,10}$");
 
         // =====================================================================
-        // 2. SỰ KIỆN VÒNG ĐỜI TRANG (PAGE LIFE CYCLE)
+        // 2. SỰ KIỆN VÒNG ĐỜI TRANG & KIỂM TRA PHÂN QUYỀN SERVER-SIDE
         // =====================================================================
         protected void Page_Load(object sender, EventArgs e)
         {
+            AuthHelper.SetNoCache(Response);
+
+            if (!KiemTraQuyenAdmin())
+            {
+                return;
+            }
+
             // Chỉ nạp dữ liệu danh sách vào lần đầu tiên tải trang (tránh load lại khi bấm nút)
             if (!IsPostBack)
             {
                 LoadData();
             }
+        }
+
+        /// <summary>
+        /// Kiểm tra chặt chẽ quyền ADMIN ở phía Server cho cả GET và POST.
+        /// Nếu là NHÂN VIÊN -> ẩn toàn bộ nội dung quản trị và hiển thị thông báo cấm truy cập.
+        /// </summary>
+        private bool KiemTraQuyenAdmin()
+        {
+            if (!AuthHelper.RequireLogin(this))
+            {
+                return false;
+            }
+
+            if (!AuthHelper.IsAdmin())
+            {
+                if (pnlNoiDungQuanTri != null) pnlNoiDungQuanTri.Visible = false;
+                if (pnlCamTruyCap != null) pnlCamTruyCap.Visible = true;
+                ShowMessage(AuthHelper.AccessDeniedMessage, false);
+                return false;
+            }
+
+            if (pnlNoiDungQuanTri != null) pnlNoiDungQuanTri.Visible = true;
+            if (pnlCamTruyCap != null) pnlCamTruyCap.Visible = false;
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra trạng thái khóa của một dòng tài khoản trên GridView.
+        /// </summary>
+        protected bool IsAccountLocked(object matKhauObj, object chucVuObj)
+        {
+            return AuthHelper.IsLocked(Convert.ToString(matKhauObj), Convert.ToString(chucVuObj));
         }
 
         // =====================================================================
@@ -212,10 +251,12 @@ namespace N6_QLKHO
         // Tải danh sách người dùng lên GridView (có hỗ trợ lọc theo từ khóa tìm kiếm)
         private void LoadData()
         {
+            if (!KiemTraQuyenAdmin()) return;
+
             try
             {
                 string kw = txtTimKiem.Text.Trim();
-                string sql = "SELECT MaNhanVien, TenDangNhap, HoTen, SoDienThoai, DiaChi, ChucVu FROM NguoiDung";
+                string sql = "SELECT MaNhanVien, TenDangNhap, MatKhau, HoTen, SoDienThoai, DiaChi, ChucVu FROM NguoiDung";
                 DataTable dt;
 
                 if (kw.Length > 0)
@@ -256,13 +297,16 @@ namespace N6_QLKHO
         // Sự kiện bấm nút Tìm kiếm
         protected void btnTimKiem_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyenAdmin()) return;
             LoadData();
         }
 
-        // Sự kiện điều hướng các thao tác trên từng dòng của GridView (Sửa, Xóa, Đặt lại mật khẩu)
+        // Sự kiện điều hướng các thao tác trên từng dòng của GridView (Sửa, Khóa/Mở khóa, Đặt lại mật khẩu, Xóa)
         protected void gvNguoiDung_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            string ma = Convert.ToString(e.CommandArgument);
+            if (!KiemTraQuyenAdmin()) return;
+
+            string ma = Convert.ToString(e.CommandArgument).Trim();
             if (string.IsNullOrWhiteSpace(ma))
             {
                 ShowMessage("Không xác định được tài khoản cần thao tác.", false);
@@ -272,8 +316,9 @@ namespace N6_QLKHO
             switch (e.CommandName)
             {
                 case "Sua": MoFormSua(ma); break;
-                case "Xoa": XoaTaiKhoan(ma); break;
+                case "KhoaMoKhoa": KhoaMoKhoaTaiKhoan(ma); break;
                 case "DatLai": DatLaiMatKhau(ma); break;
+                case "Xoa": XoaTaiKhoan(ma); break;
             }
         }
 
@@ -283,6 +328,8 @@ namespace N6_QLKHO
         // Đọc thông tin tài khoản từ CSDL đổ vào form sửa. Trả về false nếu tài khoản không còn tồn tại.
         private bool NapDuLieuFormSua(string ma)
         {
+            if (!KiemTraQuyenAdmin()) return false;
+
             DataTable dt = DatabaseHelper.ExecuteQuery(
                 "SELECT TenDangNhap, HoTen, SoDienThoai, DiaChi, ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
                 new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
@@ -292,13 +339,14 @@ namespace N6_QLKHO
             DataRow r = dt.Rows[0];
             hfMaGoc.Value = ma;
             txtSuaMaNV.Text = ma;
-            txtSuaTenDN.Text = Convert.ToString(r["TenDangNhap"]);
+            txtSuaTenDN.Text = Convert.ToString(r["TenDangNhap"]).Trim();
             txtSuaMatKhau.Text = ""; // Để trống (không nhập nghĩa là giữ nguyên mật khẩu cũ)
-            txtSuaHoTen.Text = Convert.ToString(r["HoTen"]);
-            txtSuaSDT.Text = Convert.ToString(r["SoDienThoai"]);
-            txtSuaDiaChi.Text = Convert.ToString(r["DiaChi"]);
+            txtSuaHoTen.Text = Convert.ToString(r["HoTen"]).Trim();
+            txtSuaSDT.Text = Convert.ToString(r["SoDienThoai"]).Trim();
+            txtSuaDiaChi.Text = Convert.ToString(r["DiaChi"]).Trim();
 
-            string cv = Convert.ToString(r["ChucVu"]);
+            string cv = AuthHelper.StripLockPrefix(Convert.ToString(r["ChucVu"]));
+            ddlSuaChucVu.ClearSelection();
             ddlSuaChucVu.SelectedValue = ddlSuaChucVu.Items.FindByValue(cv) != null ? cv : ChucVuNhanVien;
             return true;
         }
@@ -306,6 +354,8 @@ namespace N6_QLKHO
         // Mở form sửa với dữ liệu của tài khoản được chọn
         private void MoFormSua(string ma)
         {
+            if (!KiemTraQuyenAdmin()) return;
+
             try
             {
                 if (!NapDuLieuFormSua(ma))
@@ -326,7 +376,9 @@ namespace N6_QLKHO
         // Nút Làm mới trong form sửa: nạp lại dữ liệu gốc từ CSDL
         protected void btnLamMoiSua_Click(object sender, EventArgs e)
         {
-            string ma = hfMaGoc.Value;
+            if (!KiemTraQuyenAdmin()) return;
+
+            string ma = hfMaGoc.Value.Trim();
             try
             {
                 if (!NapDuLieuFormSua(ma))
@@ -348,7 +400,9 @@ namespace N6_QLKHO
         // Nút Lưu Thay Đổi trong form sửa
         protected void btnLuuSua_Click(object sender, EventArgs e)
         {
-            string ma = hfMaGoc.Value;
+            if (!KiemTraQuyenAdmin()) return;
+
+            string ma = hfMaGoc.Value.Trim();
             string tenDN = txtSuaTenDN.Text.Trim();
             string mk = txtSuaMatKhau.Text;
             string hoTen = txtSuaHoTen.Text.Trim();
@@ -372,6 +426,22 @@ namespace N6_QLKHO
 
             try
             {
+                DataTable cu = DatabaseHelper.ExecuteQuery(
+                    "SELECT TenDangNhap, MatKhau, ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
+                    new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
+
+                if (cu.Rows.Count == 0)
+                {
+                    LoadData();
+                    DongModal("modalSuaTK");
+                    ShowMessage("Tài khoản " + ma + " không còn tồn tại nên không thể cập nhật.", false);
+                    return;
+                }
+
+                string matKhauCu = Convert.ToString(cu.Rows[0]["MatKhau"]);
+                string chucVuCu = AuthHelper.StripLockPrefix(Convert.ToString(cu.Rows[0]["ChucVu"]));
+                bool dangBiKhoa = AuthHelper.IsLocked(matKhauCu, Convert.ToString(cu.Rows[0]["ChucVu"]));
+
                 // Kiểm tra trùng lặp tên đăng nhập với các tài khoản khác
                 int trungTen = Count(
                     "SELECT COUNT(*) FROM NguoiDung WHERE TenDangNhap = @tdn AND MaNhanVien <> @ma",
@@ -383,21 +453,16 @@ namespace N6_QLKHO
                 }
 
                 // Ràng buộc an toàn: Không cho phép hạ chức vụ nếu đó là tài khoản Quản lý duy nhất còn lại
-                if (chucVu != ChucVuQuanLy)
+                if (chucVu != ChucVuQuanLy && AuthHelper.IsAdminRole(chucVuCu))
                 {
-                    DataTable cu = DatabaseHelper.ExecuteQuery(
-                        "SELECT ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
-                        new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
-
-                    if (cu.Rows.Count > 0 && Convert.ToString(cu.Rows[0]["ChucVu"]) == ChucVuQuanLy &&
-                        Count("SELECT COUNT(*) FROM NguoiDung WHERE ChucVu = @cv", P("@cv", SqlDbType.NVarChar, 50, ChucVuQuanLy)) <= 1)
+                    if (Count("SELECT COUNT(*) FROM NguoiDung WHERE ChucVu = @cv", P("@cv", SqlDbType.NVarChar, 50, ChucVuQuanLy)) <= 1)
                     {
                         LoiTrongModal(lblLoiSua, "Không thể đổi chức vụ: hệ thống phải còn ít nhất một tài khoản Quản lý.", "modalSuaTK");
                         return;
                     }
                 }
 
-                // Xây dựng câu lệnh SQL cập nhật (nếu có nhập mật khẩu mới thì cập nhật luôn mật khẩu, ngược lại giữ nguyên)
+                // Xây dựng câu lệnh SQL cập nhật (nếu có nhập mật khẩu mới thì cập nhật luôn mật khẩu và giữ nguyên trạng thái khóa nếu đang khóa)
                 string sql = "UPDATE NguoiDung SET TenDangNhap=@tdn, HoTen=@ht, SoDienThoai=@sdt, DiaChi=@dc, ChucVu=@cv"
                            + (mk.Length > 0 ? ", MatKhau=@mk" : "") + " WHERE MaNhanVien=@ma";
 
@@ -410,7 +475,11 @@ namespace N6_QLKHO
                     P("@cv", SqlDbType.NVarChar, 50, chucVu),
                     P("@ma", SqlDbType.VarChar, 10, ma)
                 };
-                if (mk.Length > 0) ps.Add(P("@mk", SqlDbType.VarChar, 255, Md5(mk)));
+                if (mk.Length > 0)
+                {
+                    string mkLuu = (dangBiKhoa ? AuthHelper.LockPrefix : string.Empty) + Md5(mk);
+                    ps.Add(P("@mk", SqlDbType.VarChar, 255, mkLuu));
+                }
 
                 int n = DatabaseHelper.ExecuteNonQuery(sql, ps.ToArray());
 
@@ -428,20 +497,137 @@ namespace N6_QLKHO
         }
 
         // =====================================================================
+        // 8.1. CHỨC NĂNG KHÓA / MỞ KHÓA TÀI KHOẢN (LOCK / UNLOCK ACCOUNT)
+        // =====================================================================
+        // Sử dụng tiền tố [LOCKED] trên cột MatKhau để tương thích 100% với bảng NguoiDung hiện tại mà không cần ALTER TABLE
+        private void KhoaMoKhoaTaiKhoan(string ma)
+        {
+            if (!KiemTraQuyenAdmin()) return;
+
+            try
+            {
+                DataTable dt = DatabaseHelper.ExecuteQuery(
+                    "SELECT MaNhanVien, TenDangNhap, MatKhau, ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
+                    new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
+
+                if (dt.Rows.Count == 0)
+                {
+                    ShowMessage("Tài khoản " + ma + " không còn tồn tại.", false);
+                    LoadData();
+                    return;
+                }
+
+                DataRow row = dt.Rows[0];
+                string tenDN = Convert.ToString(row["TenDangNhap"]).Trim();
+                string matKhauHienTai = Convert.ToString(row["MatKhau"]);
+                string chucVuHienTai = Convert.ToString(row["ChucVu"]).Trim();
+                string chucVuSach = AuthHelper.StripLockPrefix(chucVuHienTai);
+                bool dangKhoa = AuthHelper.IsLocked(matKhauHienTai, chucVuHienTai);
+
+                if (!dangKhoa)
+                {
+                    // Chuẩn bị KHÓA tài khoản
+                    string currentMaNV = Convert.ToString(Session["MaNhanVien"]).Trim();
+                    string currentTenDN = Convert.ToString(Session["TenDangNhap"]).Trim();
+
+                    if ((!string.IsNullOrEmpty(currentMaNV) && string.Equals(ma, currentMaNV, StringComparison.OrdinalIgnoreCase)) ||
+                        (!string.IsNullOrEmpty(currentTenDN) && string.Equals(tenDN, currentTenDN, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        ShowMessage("Không thể khóa tài khoản đang đăng nhập.", false);
+                        return;
+                    }
+
+                    // Không cho phép khóa tài khoản Quản lý duy nhất còn hoạt động
+                    if (AuthHelper.IsAdminRole(chucVuSach))
+                    {
+                        int soAdminHoatDong = Count(
+                            "SELECT COUNT(*) FROM NguoiDung WHERE ChucVu = @cv AND MatKhau NOT LIKE '[[]LOCKED]%' AND MatKhau NOT LIKE '[[]KHOA]%' AND MaNhanVien <> @ma",
+                            P("@cv", SqlDbType.NVarChar, 50, ChucVuQuanLy),
+                            P("@ma", SqlDbType.VarChar, 10, ma));
+
+                        if (soAdminHoatDong < 1)
+                        {
+                            ShowMessage("Không thể khóa: hệ thống phải còn ít nhất một tài khoản Quản lý đang hoạt động.", false);
+                            return;
+                        }
+                    }
+
+                    string matKhauKhoa = AuthHelper.LockPrefix + AuthHelper.StripLockPrefix(matKhauHienTai);
+                    DatabaseHelper.ExecuteNonQuery(
+                        "UPDATE NguoiDung SET MatKhau = @mk, ChucVu = @cv WHERE MaNhanVien = @ma",
+                        new SqlParameter[]
+                        {
+                            P("@mk", SqlDbType.VarChar, 255, matKhauKhoa),
+                            P("@cv", SqlDbType.NVarChar, 50, chucVuSach),
+                            P("@ma", SqlDbType.VarChar, 10, ma)
+                        });
+
+                    ShowMessage("Đã khóa tài khoản " + ma + " (" + tenDN + ").", true);
+                }
+                else
+                {
+                    // Chuẩn bị MỞ KHÓA tài khoản
+                    string matKhauMo = AuthHelper.StripLockPrefix(matKhauHienTai);
+                    if (string.IsNullOrEmpty(matKhauMo))
+                    {
+                        matKhauMo = Md5("123456");
+                    }
+
+                    DatabaseHelper.ExecuteNonQuery(
+                        "UPDATE NguoiDung SET MatKhau = @mk, ChucVu = @cv WHERE MaNhanVien = @ma",
+                        new SqlParameter[]
+                        {
+                            P("@mk", SqlDbType.VarChar, 255, matKhauMo),
+                            P("@cv", SqlDbType.NVarChar, 50, chucVuSach),
+                            P("@ma", SqlDbType.VarChar, 10, ma)
+                        });
+
+                    ShowMessage("Đã mở khóa tài khoản " + ma + " (" + tenDN + ").", true);
+                }
+
+                LoadData();
+            }
+            catch (Exception ex)
+            {
+                ShowMessage(DescribeError(ex, "thay đổi trạng thái khóa tài khoản"), false);
+            }
+        }
+
+        // =====================================================================
         // 9. CHỨC NĂNG ĐẶT LẠI MẬT KHẨU (RESET PASSWORD)
         // =====================================================================
         // Đặt lại mật khẩu mặc định của một tài khoản về chuỗi "123456" (đã mã hóa MD5)
         private void DatLaiMatKhau(string ma)
         {
+            if (!KiemTraQuyenAdmin()) return;
+
             try
             {
+                DataTable dt = DatabaseHelper.ExecuteQuery(
+                    "SELECT MatKhau, ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
+                    new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
+
+                if (dt.Rows.Count == 0)
+                {
+                    ShowMessage("Tài khoản " + ma + " không còn tồn tại.", false);
+                    LoadData();
+                    return;
+                }
+
+                bool dangKhoa = AuthHelper.IsLocked(
+                    Convert.ToString(dt.Rows[0]["MatKhau"]),
+                    Convert.ToString(dt.Rows[0]["ChucVu"]));
+
+                string mkMoi = (dangKhoa ? AuthHelper.LockPrefix : string.Empty) + Md5("123456");
+
                 int n = DatabaseHelper.ExecuteNonQuery(
                     "UPDATE NguoiDung SET MatKhau = @mk WHERE MaNhanVien = @ma",
                     new SqlParameter[] {
-                        P("@mk", SqlDbType.VarChar, 255, Md5("123456")),
+                        P("@mk", SqlDbType.VarChar, 255, mkMoi),
                         P("@ma", SqlDbType.VarChar, 10, ma)
                     });
 
+                LoadData();
                 if (n == 0)
                     ShowMessage("Tài khoản " + ma + " không còn tồn tại.", false);
                 else
@@ -459,6 +645,8 @@ namespace N6_QLKHO
         // Xóa một tài khoản khỏi hệ thống (có kiểm tra an toàn: không được xóa chính mình, phải còn ít nhất 1 Quản lý)
         private void XoaTaiKhoan(string ma)
         {
+            if (!KiemTraQuyenAdmin()) return;
+
             try
             {
                 DataTable dt = DatabaseHelper.ExecuteQuery(
@@ -472,20 +660,21 @@ namespace N6_QLKHO
                     return;
                 }
 
-                string tenDN = Convert.ToString(dt.Rows[0]["TenDangNhap"]);
-                string chucVu = Convert.ToString(dt.Rows[0]["ChucVu"]);
+                string tenDN = Convert.ToString(dt.Rows[0]["TenDangNhap"]).Trim();
+                string chucVu = AuthHelper.StripLockPrefix(Convert.ToString(dt.Rows[0]["ChucVu"]));
 
                 // Kiểm tra ràng buộc 1: Không cho phép tự xóa tài khoản đang đăng nhập
-                string current = Session["TenDangNhap"] as string;
-                if (!string.IsNullOrEmpty(current) &&
-                    string.Equals(tenDN, current, StringComparison.OrdinalIgnoreCase))
+                string currentMaNV = Convert.ToString(Session["MaNhanVien"]).Trim();
+                string currentTenDN = Convert.ToString(Session["TenDangNhap"]).Trim();
+                if ((!string.IsNullOrEmpty(currentMaNV) && string.Equals(ma, currentMaNV, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(currentTenDN) && string.Equals(tenDN, currentTenDN, StringComparison.OrdinalIgnoreCase)))
                 {
                     ShowMessage("Không thể xoá tài khoản đang đăng nhập.", false);
                     return;
                 }
 
                 // Kiểm tra ràng buộc 2: Hệ thống bắt buộc phải còn duy trì ít nhất một tài khoản Quản lý
-                if (chucVu == ChucVuQuanLy &&
+                if (AuthHelper.IsAdminRole(chucVu) &&
                     Count("SELECT COUNT(*) FROM NguoiDung WHERE ChucVu = @cv", P("@cv", SqlDbType.NVarChar, 50, ChucVuQuanLy)) <= 1)
                 {
                     ShowMessage("Không thể xoá: hệ thống phải còn ít nhất một tài khoản Quản lý.", false);
@@ -515,6 +704,7 @@ namespace N6_QLKHO
         // Nút Lưu Tài Khoản trong form thêm
         protected void btnLuu_Click(object sender, EventArgs e)
         {
+            if (!KiemTraQuyenAdmin()) return;
             string ma = txtMaNV.Text.Trim();
             string tenDN = txtTenDN.Text.Trim();
             string mk = txtMatKhau.Text;

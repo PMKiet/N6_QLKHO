@@ -1,12 +1,292 @@
 using System;
 using System.Web;
+using System.Web.UI;
 using System.Text;
 using System.Data;
 using System.Data.SqlClient;
 using System.Configuration;
+using System.Security.Cryptography;
 
 namespace N6_QLKHO
 {
+    /// <summary>
+    /// Lớp tiện ích kiểm tra đăng nhập, xác thực mật khẩu (tương thích cả chuỗi thuần &amp; MD5),
+    /// kiểm tra trạng thái khóa tài khoản và phân quyền ADMIN / NHÂN VIÊN tập trung phía Server.
+    /// </summary>
+    public static class AuthHelper
+    {
+        public const string LockPrefix = "[LOCKED]";
+        public const string LegacyLockPrefix = "[KHOA]";
+        public const string RoleAdmin = "Quản lý";
+        public const string RoleStaff = "Nhân viên";
+        public const string AccessDeniedMessage = "Bạn không có quyền truy cập chức năng này.";
+        public const string AccountLockedMessage = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên.";
+
+        /// <summary>
+        /// Mã hóa mật khẩu sang chuỗi MD5 hex chữ thường (32 ký tự).
+        /// </summary>
+        public static string Md5(string input)
+        {
+            if (input == null) return string.Empty;
+            using (var md5 = MD5.Create())
+            {
+                byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(input));
+                var sb = new StringBuilder(32);
+                foreach (byte b in hash)
+                {
+                    sb.Append(b.ToString("x2"));
+                }
+                return sb.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Kiểm tra tài khoản có đang bị khóa hay không (dựa trên tiền tố [LOCKED]/[KHOA] trong MatKhau hoặc ChucVu).
+        /// </summary>
+        public static bool IsLocked(string matKhau, string chucVu = null)
+        {
+            string mk = (matKhau ?? string.Empty).Trim();
+            string cv = (chucVu ?? string.Empty).Trim();
+
+            if (mk.StartsWith(LockPrefix, StringComparison.OrdinalIgnoreCase) ||
+                mk.StartsWith(LegacyLockPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (cv.IndexOf(LockPrefix, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                cv.IndexOf(LegacyLockPrefix, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Gỡ bỏ tiền tố đánh dấu khóa ([LOCKED] hoặc [KHOA]) khỏi chuỗi mật khẩu hoặc chức vụ.
+        /// </summary>
+        public static string StripLockPrefix(string value)
+        {
+            string res = (value ?? string.Empty).Trim();
+            while (true)
+            {
+                if (res.StartsWith(LockPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    res = res.Substring(LockPrefix.Length).Trim();
+                }
+                else if (res.StartsWith(LegacyLockPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    res = res.Substring(LegacyLockPrefix.Length).Trim();
+                }
+                else
+                {
+                    break;
+                }
+            }
+            return res;
+        }
+
+        /// <summary>
+        /// Kiểm tra mật khẩu nhập vào có khớp với mật khẩu trong CSDL hay không.
+        /// Hỗ trợ đồng thời cả mật khẩu dạng văn bản thuần (plain text cũ) lẫn mật khẩu đã băm MD5.
+        /// </summary>
+        public static bool VerifyPassword(string inputPassword, string storedMatKhau)
+        {
+            if (string.IsNullOrEmpty(inputPassword)) return false;
+
+            string cleanStored = StripLockPrefix(storedMatKhau);
+            if (string.IsNullOrEmpty(cleanStored)) return false;
+
+            // 1. Khớp trực tiếp (cho tài khoản cũ lưu plain text trong DB)
+            if (string.Equals(cleanStored, inputPassword, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            // 2. Khớp mã băm MD5 (cho tài khoản tạo mới / cập nhật qua QuanLyTaiKhoan)
+            string md5Input = Md5(inputPassword);
+            if (string.Equals(cleanStored, md5Input, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Kiểm tra chuỗi chức vụ có phải là vai trò Quản trị viên (ADMIN) hay không.
+        /// </summary>
+        public static bool IsAdminRole(string chucVu)
+        {
+            string clean = StripLockPrefix(chucVu);
+            return string.Equals(clean, RoleAdmin, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(clean, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(clean, "Quản trị viên", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(clean, "Quan ly", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Kiểm tra phiên đăng nhập hiện tại có hợp lệ hay không.
+        /// </summary>
+        public static bool IsLoggedIn()
+        {
+            var ctx = HttpContext.Current;
+            if (ctx == null || ctx.Session == null) return false;
+
+            string maNV = Convert.ToString(ctx.Session["MaNhanVien"]).Trim();
+            if (string.IsNullOrEmpty(maNV)) return false;
+
+            // Nếu TenDangNhap chưa có trong Session (do trang cũ chỉ gán MaNhanVien),
+            // GetCurrentRole() sẽ tự động đồng bộ lại từ DB.
+            string role = GetCurrentRole();
+            string tenDN = Convert.ToString(ctx.Session["TenDangNhap"]).Trim();
+
+            return !string.IsNullOrEmpty(maNV) &&
+                   !string.IsNullOrEmpty(tenDN) &&
+                   !string.IsNullOrEmpty(role);
+        }
+
+        /// <summary>
+        /// Truy vấn lại vai trò thực tế từ CSDL theo Session["MaNhanVien"] để chống giả mạo Session/Request,
+        /// đồng thời tự động hủy Session nếu tài khoản đã bị xóa hoặc bị khóa.
+        /// </summary>
+        public static string GetCurrentRole()
+        {
+            var ctx = HttpContext.Current;
+            if (ctx == null || ctx.Session == null) return string.Empty;
+
+            string maNV = Convert.ToString(ctx.Session["MaNhanVien"]).Trim();
+            if (string.IsNullOrEmpty(maNV)) return string.Empty;
+
+            try
+            {
+                DataTable dt = DatabaseHelper.ExecuteQuery(
+                    "SELECT MaNhanVien, TenDangNhap, MatKhau, HoTen, ChucVu FROM NguoiDung WHERE MaNhanVien = @MaNV",
+                    new SqlParameter[] { new SqlParameter("@MaNV", maNV) });
+
+                if (dt.Rows.Count == 0)
+                {
+                    Logout(ctx);
+                    return string.Empty;
+                }
+
+                DataRow row = dt.Rows[0];
+                string matKhau = Convert.ToString(row["MatKhau"]);
+                string chucVuRaw = Convert.ToString(row["ChucVu"]).Trim();
+
+                // Nếu tài khoản đang bị khóa thì hủy phiên ngay lập tức
+                if (IsLocked(matKhau, chucVuRaw))
+                {
+                    Logout(ctx);
+                    return string.Empty;
+                }
+
+                string cleanRole = StripLockPrefix(chucVuRaw);
+                if (string.IsNullOrEmpty(cleanRole))
+                {
+                    cleanRole = RoleStaff;
+                }
+
+                // Đồng bộ lại thông tin thực tế từ DB vào Session để chống tự nâng quyền
+                ctx.Session["MaNhanVien"] = Convert.ToString(row["MaNhanVien"]).Trim();
+                ctx.Session["TenDangNhap"] = Convert.ToString(row["TenDangNhap"]).Trim();
+                ctx.Session["HoTen"] = Convert.ToString(row["HoTen"]).Trim();
+                ctx.Session["ChucVu"] = cleanRole;
+
+                return cleanRole;
+            }
+            catch
+            {
+                return StripLockPrefix(Convert.ToString(ctx.Session["ChucVu"]));
+            }
+        }
+
+        /// <summary>
+        /// Trả về true chỉ khi người dùng đã đăng nhập và vai trò thực tế trong DB là ADMIN ("Quản lý" / "Admin").
+        /// </summary>
+        public static bool IsAdmin()
+        {
+            if (!IsLoggedIn()) return false;
+            string role = GetCurrentRole();
+            return IsAdminRole(role);
+        }
+
+        /// <summary>
+        /// Lấy nhãn hiển thị vai trò chuẩn trên giao diện ("Quản trị viên" hoặc "Nhân viên").
+        /// </summary>
+        public static string GetRoleDisplayName()
+        {
+            return IsAdmin() ? "Quản trị viên" : "Nhân viên";
+        }
+
+        /// <summary>
+        /// Thiết lập HTTP Header chống lưu cache trình duyệt để sau khi đăng xuất không thể bấm Back xem lại trang cũ.
+        /// </summary>
+        public static void SetNoCache(HttpResponse response)
+        {
+            if (response == null) return;
+            response.Cache.SetCacheability(HttpCacheability.NoCache);
+            response.Cache.SetNoStore();
+            response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
+            response.Cache.SetRevalidation(HttpCacheRevalidation.AllCaches);
+        }
+
+        /// <summary>
+        /// Bắt buộc đăng nhập. Nếu chưa đăng nhập hoặc tài khoản bị khóa thì chuyển hướng về ~/Login.aspx.
+        /// </summary>
+        public static bool RequireLogin(Page page)
+        {
+            if (page == null) return false;
+            SetNoCache(page.Response);
+
+            if (!IsLoggedIn())
+            {
+                page.Response.Redirect("~/Login.aspx", false);
+                HttpContext.Current?.ApplicationInstance?.CompleteRequest();
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra quyền Admin trên trang quản trị. Trả về true nếu là Admin, false nếu bị từ chối.
+        /// </summary>
+        public static bool RequireAdmin(Page page)
+        {
+            if (!RequireLogin(page)) return false;
+            return IsAdmin();
+        }
+
+        /// <summary>
+        /// Đăng xuất: xóa sạch Session, hủy Session phía Server, xóa cookie ASP.NET_SessionId và cấm cache.
+        /// </summary>
+        public static void Logout(HttpContext ctx = null)
+        {
+            ctx = ctx ?? HttpContext.Current;
+            if (ctx == null) return;
+
+            if (ctx.Session != null)
+            {
+                ctx.Session.Clear();
+                ctx.Session.RemoveAll();
+                ctx.Session.Abandon();
+            }
+
+            if (ctx.Response != null)
+            {
+                SetNoCache(ctx.Response);
+                var sessionCookie = new HttpCookie("ASP.NET_SessionId", string.Empty)
+                {
+                    Expires = DateTime.UtcNow.AddDays(-1),
+                    HttpOnly = true,
+                    Path = "/"
+                };
+                ctx.Response.Cookies.Add(sessionCookie);
+            }
+        }
+    }
+
     public static class DatabaseHelper
     {
         // Lấy chuỗi kết nối từ Web.config (hoặc chuỗi mặc định nếu chưa cấu hình Web.config)

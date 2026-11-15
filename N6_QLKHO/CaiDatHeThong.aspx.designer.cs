@@ -13,5 +13,8 @@ namespace N6_QLKHO
 
     public partial class CaiDatHeThong
     {
+        protected global::System.Web.UI.WebControls.Label lblThongBao;
+        protected global::System.Web.UI.WebControls.Panel pnlCamTruyCap;
+        protected global::System.Web.UI.WebControls.Panel pnlNoiDungQuanTri;
     }
 }

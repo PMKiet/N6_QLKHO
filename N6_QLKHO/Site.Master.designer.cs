@@ -32,6 +32,24 @@ namespace N6_QLKHO
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
 
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liQuanTriHeThong;
+
+        protected global::System.Web.UI.WebControls.Literal litUserFullName;
+
+        protected global::System.Web.UI.WebControls.Literal litUserRole;
+
+        protected global::System.Web.UI.WebControls.Literal litMobileUserFullName;
+
+        protected global::System.Web.UI.WebControls.Literal litMobileUserRole;
+
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liDropdownQuanLyTaiKhoan;
+
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liDropdownCaiDatHeThong;
+
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liDropdownDivider;
+
+        protected global::System.Web.UI.WebControls.LinkButton btnDangXuat;
+
         /// <summary>
         /// MainContent control.
         /// </summary>

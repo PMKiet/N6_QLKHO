@@ -314,6 +314,48 @@
     color: #FFFFFF;
 }
 
+.nd-icon-btn.warning,
+.btn-action-icon.warning {
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-color);
+}
+
+.nd-icon-btn.warning:hover,
+.btn-action-icon.warning:hover {
+    background: var(--warning-color);
+    border-color: var(--warning-color);
+    color: #FFFFFF;
+}
+
+.nd-icon-btn.success,
+.btn-action-icon.success {
+    background: var(--success-soft);
+    border: 1px solid var(--success-border);
+    color: var(--success-color);
+}
+
+.nd-icon-btn.success:hover,
+.btn-action-icon.success:hover {
+    background: var(--success-color);
+    border-color: var(--success-color);
+    color: #FFFFFF;
+}
+
+.nd-icon-btn.info,
+.btn-action-icon.info {
+    background: var(--info-soft);
+    border: 1px solid var(--info-border);
+    color: var(--info-color);
+}
+
+.nd-icon-btn.info:hover,
+.btn-action-icon.info:hover {
+    background: var(--info-color);
+    border-color: var(--info-color);
+    color: #FFFFFF;
+}
+
 /* Compatibility classes for QuanLyTaiKhoan (.nd-*) */
 .nd-wrap {
     padding: 4px 0;

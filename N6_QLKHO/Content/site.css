@@ -135,3 +135,34 @@
 .nd-table td[align="center"] {
     text-align: center !important;
 }
+
+/* Login Brand Panel Contrast Safeguard */
+.brand-panel {
+    background: linear-gradient(145deg, #0F172A 0%, #111827 100%) !important;
+    background-color: #0F172A !important;
+    color: #FFFFFF !important;
+}
+
+.brand-panel h1,
+.brand-panel h2,
+.brand-panel h3,
+.brand-panel h4,
+.brand-panel h5,
+.brand-panel h6,
+.brand-panel .brand-title-text,
+.brand-panel .brand-heading-text,
+.brand-panel .feature-title {
+    color: #FFFFFF !important;
+}
+
+.brand-panel .brand-subtitle,
+.brand-panel .brand-desc-text,
+.brand-panel .feature-desc,
+.brand-panel .text-white-50 {
+    color: #E2E8F0 !important;
+}
+
+.brand-panel .brand-panel-footer,
+.brand-panel .brand-panel-footer span {
+    color: #CBD5E1 !important;
+}

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Web;
 using System.Web.UI;
 
 namespace N6_QLKHO
@@ -9,9 +10,19 @@ namespace N6_QLKHO
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            AuthHelper.SetNoCache(Response);
+
             if (!IsPostBack)
             {
-                // Nếu đã đăng nhập trước đó có thể chuyển hướng sẵn
+                if (Request.QueryString["logout"] == "1")
+                {
+                    AuthHelper.Logout(Context);
+                }
+
+                if (Request.QueryString["locked"] == "1")
+                {
+                    HienThiThongBao(AuthHelper.AccountLockedMessage, "danger");
+                }
             }
         }
 
@@ -28,47 +39,65 @@ namespace N6_QLKHO
 
             try
             {
-                // Truy vấn kiểm tra tài khoản trong bảng NguoiDung
-                // Lưu ý: Trong CSDL mẫu của bạn, mật khẩu đang được lưu dưới dạng mã hóa MD5 (ví dụ: 'e10adc3949ba59abbe56e057f20f883e' cho '123456')
-                string query = "SELECT MaNhanVien, HoTen, ChucVu FROM NguoiDung WHERE TenDangNhap = @User AND MatKhau = @Pass";
-
-                // Nếu bạn đang lưu mật khẩu dạng chuỗi thuần (plain text) thì giữ nguyên biến pass. 
-                // Nếu dùng mã hóa MD5, bạn có thể truyền chuỗi mã hóa MD5 của mật khẩu vào đây.
+                string query = "SELECT MaNhanVien, TenDangNhap, MatKhau, HoTen, ChucVu FROM NguoiDung WHERE TenDangNhap = @User";
                 SqlParameter[] parameters = new SqlParameter[]
                 {
-                    new SqlParameter("@User", user),
-                    new SqlParameter("@Pass", pass) // Hoặc đổi thành hàm băm MD5(pass) nếu CSDL mã hóa MD5
+                    new SqlParameter("@User", user)
                 };
 
                 DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
 
-                if (dt.Rows.Count > 0)
-                {
-                    DataRow row = dt.Rows[0];
-
-                    // Lưu thông tin người dùng vào Session để sử dụng toàn hệ thống
-                    Session["MaNhanVien"] = row["MaNhanVien"].ToString();
-                    Session["HoTen"] = row["HoTen"].ToString();
-                    Session["ChucVu"] = row["ChucVu"].ToString();
-
-                    // Đăng nhập thành công, chuyển hướng về trang chủ quản lý hàng hóa
-                    Response.Redirect("HangHoa.aspx");
-                }
-                else
+                if (dt.Rows.Count == 0)
                 {
                     HienThiThongBao("Tên đăng nhập hoặc mật khẩu không chính xác!", "danger");
+                    return;
                 }
+
+                DataRow row = dt.Rows[0];
+                string storedMatKhau = Convert.ToString(row["MatKhau"]);
+                string chucVuRaw = Convert.ToString(row["ChucVu"]).Trim();
+
+                // 1. Kiểm tra nếu tài khoản đã bị khóa bởi Quản trị viên
+                if (AuthHelper.IsLocked(storedMatKhau, chucVuRaw))
+                {
+                    AuthHelper.Logout(Context);
+                    HienThiThongBao(AuthHelper.AccountLockedMessage, "danger");
+                    return;
+                }
+
+                // 2. Kiểm tra mật khẩu (hỗ trợ đồng thời cả mật khẩu văn bản thuần cũ và mật khẩu băm MD5)
+                if (!AuthHelper.VerifyPassword(pass, storedMatKhau))
+                {
+                    HienThiThongBao("Tên đăng nhập hoặc mật khẩu không chính xác!", "danger");
+                    return;
+                }
+
+                // 3. Lưu thông tin phiên đăng nhập chuẩn xác vào Session
+                string cleanChucVu = AuthHelper.StripLockPrefix(chucVuRaw);
+                if (string.IsNullOrEmpty(cleanChucVu))
+                {
+                    cleanChucVu = AuthHelper.RoleStaff;
+                }
+
+                Session["MaNhanVien"] = Convert.ToString(row["MaNhanVien"]).Trim();
+                Session["TenDangNhap"] = Convert.ToString(row["TenDangNhap"]).Trim();
+                Session["HoTen"] = Convert.ToString(row["HoTen"]).Trim();
+                Session["ChucVu"] = cleanChucVu;
+
+                // Đăng nhập thành công, chuyển hướng vào hệ thống
+                Response.Redirect("~/Dashboard.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
             }
             catch (Exception ex)
             {
-                HienThiThongBao("Lỗi hệ thống: " + ex.Message, "danger");
+                HienThiThongBao("Lỗi hệ thống: " + HttpUtility.HtmlEncode(DatabaseHelper.LayThongBaoLoi(ex)), "danger");
             }
         }
 
         private void HienThiThongBao(string message, string type)
         {
             lblThongBao.Text = $"<div class='alert alert-{type} alert-dismissible fade show py-2 small mb-0' role='alert'>" +
-                               $"<i class='fa-solid fa-triangle-exclamation me-1'></i> {message}" +
+                               $"<i class='fa-solid fa-triangle-exclamation me-1'></i> {HttpUtility.HtmlEncode(message)}" +
                                $"<button type='button' class='btn-close py-2' data-bs-dismiss='alert' aria-label='Close'></button>" +
                                $"</div>";
         }

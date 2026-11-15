@@ -5,6 +5,31 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="wms-shell">
 
+        <!-- Thông báo trạng thái -->
+        <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false" Visible="false" />
+
+        <!-- Panel chặn truy cập trái phép đối với Nhân viên -->
+        <asp:Panel ID="pnlCamTruyCap" runat="server" Visible="false" CssClass="wms-card p-5 text-center my-3">
+            <div class="mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle badge-soft-danger" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                    <i class="fa-solid fa-user-lock"></i>
+                </span>
+            </div>
+            <h4 class="fw-bold text-danger mb-2">Bạn không có quyền truy cập chức năng này.</h4>
+            <p class="text-secondary mb-4">
+                Chức năng <strong>Cài Đặt Hệ Thống</strong> chỉ dành riêng cho tài khoản <strong>Quản trị viên (ADMIN)</strong>.
+            </p>
+            <div>
+                <a href="Dashboard.aspx" class="btn btn-primary btn-icon fw-semibold px-4 py-2 shadow-sm">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Quay về Trang chủ (Dashboard)</span>
+                </a>
+            </div>
+        </asp:Panel>
+
+        <!-- Panel nội dung quản trị (chỉ hiển thị cho ADMIN) -->
+        <asp:Panel ID="pnlNoiDungQuanTri" runat="server">
+
         <!-- Khung chứa thông báo (toast) -->
         <div id="khungThongBaoCaiDat" class="toast-container position-fixed top-0 end-0 p-3 toast-container-wms"></div>
 
@@ -234,6 +259,8 @@
 
             </div>
         </div>
+
+        </asp:Panel>
 
     </div>
 

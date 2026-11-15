@@ -1,8 +1,34 @@
 <%@ Page Title="Quản Lý Tài Khoản" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="QuanLyTaiKhoan.aspx.cs" Inherits="N6_QLKHO.QuanLyTaiKhoan" %>
+<%@ Import Namespace="N6_QLKHO" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="wms-shell">
+
+        <!-- Thông báo trạng thái -->
+        <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false" Visible="false" />
+
+        <!-- Panel chặn truy cập trái phép đối với Nhân viên -->
+        <asp:Panel ID="pnlCamTruyCap" runat="server" Visible="false" CssClass="wms-card p-5 text-center my-3">
+            <div class="mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle badge-soft-danger" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                    <i class="fa-solid fa-user-lock"></i>
+                </span>
+            </div>
+            <h4 class="fw-bold text-danger mb-2">Bạn không có quyền truy cập chức năng này.</h4>
+            <p class="text-secondary mb-4">
+                Chức năng <strong>Quản Lý Tài Khoản &amp; Phân Quyền</strong> chỉ dành riêng cho tài khoản <strong>Quản trị viên (ADMIN)</strong>.
+            </p>
+            <div>
+                <a href="Dashboard.aspx" class="btn btn-primary btn-icon fw-semibold px-4 py-2 shadow-sm">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Quay về Trang chủ (Dashboard)</span>
+                </a>
+            </div>
+        </asp:Panel>
+
+        <!-- Panel nội dung quản trị (chỉ hiển thị cho ADMIN) -->
+        <asp:Panel ID="pnlNoiDungQuanTri" runat="server">
 
         <!-- Thanh tiêu đề trang -->
         <div class="wms-topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -23,9 +49,6 @@
                 </button>
             </div>
         </div>
-
-        <!-- Thông báo trạng thái -->
-        <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false" Visible="false" />
 
         <!-- Bộ lọc & Tìm kiếm -->
         <div class="wms-card">
@@ -85,19 +108,44 @@
                         <asp:BoundField DataField="DiaChi" HeaderText="Địa Chỉ" />
                         <asp:TemplateField HeaderText="Chức Vụ" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                             <ItemTemplate>
-                                <span class='badge rounded-pill px-3 py-2 <%# Convert.ToString(Eval("ChucVu")) == "Quản lý" ? "badge-soft-primary" : "badge-soft-secondary" %>'>
-                                    <i class='fa-solid <%# Convert.ToString(Eval("ChucVu")) == "Quản lý" ? "fa-user-shield" : "fa-id-badge" %> me-1'></i><%#: Eval("ChucVu") %>
+                                <span class='badge rounded-pill px-3 py-2 <%# N6_QLKHO.AuthHelper.IsAdminRole(Convert.ToString(Eval("ChucVu"))) ? "badge-soft-primary" : "badge-soft-secondary" %>'>
+                                    <i class='fa-solid <%# N6_QLKHO.AuthHelper.IsAdminRole(Convert.ToString(Eval("ChucVu"))) ? "fa-user-shield" : "fa-id-badge" %> me-1'></i><%#: N6_QLKHO.AuthHelper.StripLockPrefix(Convert.ToString(Eval("ChucVu"))) %>
                                 </span>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Thao Tác" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap" ItemStyle-Width="120px">
+                        <asp:TemplateField HeaderText="Trạng Thái" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
+                            <ItemTemplate>
+                                <span class='badge rounded-pill px-3 py-2 <%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "badge-soft-danger" : "badge-soft-success" %>'>
+                                    <i class='fa-solid <%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "fa-lock" : "fa-circle-check" %> me-1'></i><%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "Đã khóa" : "Hoạt động" %>
+                                </span>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Thao Tác" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap" ItemStyle-Width="168px">
                             <ItemTemplate>
                                 <div class="row-actions">
                                     <%-- Nút Sửa tài khoản --%>
                                     <asp:LinkButton runat="server" CssClass="btn-action-icon edit" CommandName="Sua"
                                         CommandArgument='<%# Eval("MaNhanVien") %>' CausesValidation="false"
-                                        ToolTip="Sửa tài khoản">
+                                        ToolTip="Sửa thông tin tài khoản">
                                         <i class="fa-regular fa-pen-to-square"></i>
+                                    </asp:LinkButton>
+
+                                    <%-- Nút Khóa / Mở khóa tài khoản --%>
+                                    <asp:LinkButton runat="server"
+                                        CssClass='<%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "btn-action-icon success" : "btn-action-icon warning" %>'
+                                        CommandName="KhoaMoKhoa"
+                                        CommandArgument='<%# Eval("MaNhanVien") %>' CausesValidation="false"
+                                        ToolTip='<%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "Mở khóa tài khoản" : "Khóa tài khoản" %>'
+                                        OnClientClick='<%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "return confirm(\"Bạn có chắc muốn MỞ KHÓA tài khoản này?\");" : "return confirm(\"Bạn có chắc muốn KHÓA tài khoản này?\");" %>'>
+                                        <i class='fa-solid <%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "fa-lock-open" : "fa-lock" %>'></i>
+                                    </asp:LinkButton>
+
+                                    <%-- Nút Đặt lại mật khẩu mặc định (123456) --%>
+                                    <asp:LinkButton runat="server" CssClass="btn-action-icon info" CommandName="DatLai"
+                                        CommandArgument='<%# Eval("MaNhanVien") %>' CausesValidation="false"
+                                        ToolTip="Đặt lại mật khẩu về mặc định (123456)"
+                                        OnClientClick="return confirm('Bạn có chắc muốn đặt lại mật khẩu tài khoản này về mặc định (123456)?');">
+                                        <i class="fa-solid fa-key"></i>
                                     </asp:LinkButton>
 
                                     <%-- Nút Xoá tài khoản --%>
@@ -241,6 +289,8 @@
                 </div>
             </div>
         </div>
+
+        </asp:Panel>
 
     </div>
 
