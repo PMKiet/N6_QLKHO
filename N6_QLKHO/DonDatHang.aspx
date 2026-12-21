@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Quản Lý Đơn Đặt Hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DonDatHang.aspx.cs" Inherits="N6_QLKHO.DonDatHang" %>
+<%@ Page Title="Quản Lý Đơn Đặt Hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DonDatHang.aspx.cs" Inherits="N6_QLKHO.DonDatHang" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -42,7 +42,7 @@
                         <label for="txtMaDon" class="form-label-wms">Mã đơn hoặc tên khách hàng</label>
                         <div class="search-box">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                            <asp:TextBox ID="txtMaDon" runat="server" CssClass="form-control" placeholder="Ví dụ: DH01, Nguyễn Văn A..."></asp:TextBox>
+                            <asp:TextBox ID="txtMaDon" runat="server" CssClass="form-control" placeholder="Ví dụ: DH01, Nguyễn Văn A..." autocomplete="off" aria-label="Mã đơn hoặc tên khách hàng"></asp:TextBox>
                         </div>
                     </div>
                     <div class="col-6 col-md-3 col-xl-2">
@@ -234,7 +234,7 @@
                         <div class="row g-3 mb-4">
                             <div class="col-12 col-md-4">
                                 <label for="mdMaDon" class="form-label-wms">Mã đơn <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="mdMaDon" runat="server" CssClass="form-control" MaxLength="10" placeholder="VD: DH04" />
+                                <asp:TextBox ID="mdMaDon" runat="server" CssClass="form-control" MaxLength="10" placeholder="VD: DH04" autocomplete="off" aria-label="Mã đơn hàng" />
                             </div>
                             <div class="col-12 col-md-4">
                                 <label for="mdNgayDat" class="form-label-wms">Ngày đặt <span class="text-danger">*</span></label>
@@ -249,11 +249,11 @@
                             </div>
                             <div class="col-12 col-md-8">
                                 <label for="mdTenKhach" class="form-label-wms">Tên khách hàng <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="mdTenKhach" runat="server" CssClass="form-control" placeholder="Nhập họ tên hoặc tên đơn vị khách hàng" />
+                                <asp:TextBox ID="mdTenKhach" runat="server" CssClass="form-control" placeholder="Nhập họ tên hoặc tên đơn vị khách hàng" autocomplete="off" aria-label="Tên khách hàng" />
                             </div>
                             <div class="col-12 col-md-4">
                                 <label for="mdSdt" class="form-label-wms">Số điện thoại <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="mdSdt" runat="server" CssClass="form-control" TextMode="Number" placeholder="09xxxxxxxx" />
+                                <asp:TextBox ID="mdSdt" runat="server" CssClass="form-control" TextMode="Number" placeholder="09xxxxxxxx" autocomplete="off" aria-label="Số điện thoại khách hàng" />
                             </div>
                         </div>
 
@@ -316,6 +316,7 @@
 
     <!-- JavaScript xử lý Modal + Thông báo -->
     <script>
+        // Đồng bộ dữ liệu chi tiết đơn hàng, tính tổng tiền tự động và kiểm tra dữ liệu nhập phía client
         var duLieu = <%= ChiTietJson %>;
         var giaHang = <%= GiaHangJson %>;
 
