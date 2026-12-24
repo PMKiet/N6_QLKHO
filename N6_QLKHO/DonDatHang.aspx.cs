@@ -202,10 +202,13 @@ namespace N6_QLKHO
             return prefix + "01";
         }
 
+        /// <summary>
+        /// Thực hiện tìm kiếm đơn đặt hàng và đưa phân trang về trang đầu tiên.
+        /// </summary>
         protected void btnTimKiem_Click(object sender, EventArgs e)
         {
             if (!AuthHelper.RequireLogin(this)) return;
-            //tro ve trang dau khi tim kiem
+            // Trở về trang đầu khi tìm kiếm
             dpDonHang.SetPageProperties(0, dpDonHang.PageSize, false);
             LoadDanhSachDonHang();
         }
@@ -662,8 +665,9 @@ namespace N6_QLKHO
             ClientScript.RegisterStartupScript(this.GetType(), "KhoiPhucForm", js, true);
         }
 
-
-        //xu ly phan trang
+        /// <summary>
+        /// Xử lý chuyển trang trên danh sách đơn đặt hàng.
+        /// </summary>
         protected void lvDonHang_PagePropertiesChanging(object sender, PagePropertiesChangingEventArgs e)
         {
             if (!AuthHelper.RequireLogin(this)) return;
