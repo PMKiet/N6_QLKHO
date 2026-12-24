@@ -60,7 +60,7 @@ namespace N6_QLKHO
         // =====================================================================
         //  THÔNG BÁO (dùng chung cho thêm / sửa / xóa / lỗi)
         //  - Server gọi ThongBao(...) -> sinh script gọi hienThongBao() bên JS
-        //  - JS hiển thị toast, tự ẩn sau 4 giây, có nút X để tắt thủ công
+        //  - JS hiển thị toast, tự ẩn sau 4 giây, có nút X để tắt thủ côngg
         // =====================================================================
         private static string DuaVaoJs(string json)
         {
