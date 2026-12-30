@@ -1,4 +1,4 @@
-<%@ Page Title="Quản Lý Tài Khoản" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="QuanLyTaiKhoan.aspx.cs" Inherits="N6_QLKHO.QuanLyTaiKhoan" %>
+<%@ Page Title="Quản lý tài khoản" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="QuanLyTaiKhoan.aspx.cs" Inherits="N6_QLKHO.QuanLyTaiKhoan" %>
 <%@ Import Namespace="N6_QLKHO" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -37,7 +37,7 @@
                     <i class="fa-solid fa-users-gear"></i>
                 </div>
                 <div>
-                    <h1 class="page-title mb-1">Quản Lý Tài Khoản</h1>
+                    <h1 class="page-title mb-1">Quản lý tài khoản</h1>
                     <p class="page-subtitle">Quản lý hồ sơ nhân sự, phân quyền chức vụ và bảo mật đăng nhập hệ thống</p>
                 </div>
             </div>
@@ -140,11 +140,10 @@
                                         <i class='fa-solid <%# IsAccountLocked(Eval("MatKhau"), Eval("ChucVu")) ? "fa-lock-open" : "fa-lock" %>'></i>
                                     </asp:LinkButton>
 
-                                    <%-- Nút Đặt lại mật khẩu mặc định (123456) --%>
+                                    <%-- Chọn mật khẩu riêng trong biểu mẫu sửa --%>
                                     <asp:LinkButton runat="server" CssClass="btn-action-icon info" CommandName="DatLai"
                                         CommandArgument='<%# Eval("MaNhanVien") %>' CausesValidation="false"
-                                        ToolTip="Đặt lại mật khẩu về mặc định (123456)"
-                                        OnClientClick="return confirm('Bạn có chắc muốn đặt lại mật khẩu tài khoản này về mặc định (123456)?');">
+                                        ToolTip="Đặt lại mật khẩu" aria-label="Đặt lại mật khẩu">
                                         <i class="fa-solid fa-key"></i>
                                     </asp:LinkButton>
 
@@ -174,7 +173,7 @@
 
         <!-- MODAL THÊM TÀI KHOẢN -->
         <div class="modal fade" id="modalThemTK" tabindex="-1" aria-labelledby="modalThemTKLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold mb-0" id="modalThemTKLabel">
@@ -195,7 +194,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Mật Khẩu <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtMatKhau" runat="server" CssClass="form-control" TextMode="Password" MaxLength="50" autocomplete="new-password" Placeholder="Từ 6-50 ký tự" />
+                                <asp:TextBox ID="txtMatKhau" runat="server" CssClass="form-control" TextMode="Password" MaxLength="50" autocomplete="new-password" Placeholder="Từ 8-50 ký tự" />
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label-wms">Họ Tên <span class="text-danger">*</span></label>
@@ -231,7 +230,7 @@
 
         <!-- MODAL CHỈNH SỬA TÀI KHOẢN -->
         <div class="modal fade" id="modalSuaTK" tabindex="-1" aria-labelledby="modalSuaTKLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold mb-0" id="modalSuaTKLabel">
@@ -313,6 +312,7 @@
                 var btn = document.createElement('button');
                 btn.type = 'button'; // không gây postback
                 btn.title = 'Hiện / ẩn mật khẩu';
+                btn.setAttribute('aria-label',btn.title);
                 btn.innerHTML = eyeOpen;
                 btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);' +
                     'border:0;background:transparent;padding:0;cursor:pointer;color:#6c757d;display:flex;align-items:center;';

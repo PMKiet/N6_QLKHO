@@ -1,4 +1,4 @@
-<%@ Page Title="Lịch Sử Giao Dịch Kho" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="LichSuKho.aspx.cs" Inherits="N6_QLKHO.LichSuKho" %>
+<%@ Page Title="Lịch sử giao dịch kho" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="LichSuKho.aspx.cs" Inherits="N6_QLKHO.LichSuKho" %>
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -14,7 +14,7 @@
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </div>
                 <div>
-                    <h1 class="page-title mb-1">Lịch Sử Giao Dịch Kho</h1>
+                    <h1 class="page-title mb-1">Lịch sử giao dịch kho</h1>
                     <p class="page-subtitle">Tra cứu, quản lý trạng thái thanh toán, in và xuất file phiếu nhập / xuất kho</p>
                 </div>
             </div>

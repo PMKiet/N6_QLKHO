@@ -99,18 +99,6 @@ namespace N6_QLKHO
             return p;
         }
 
-        // Hàm mã hóa mật khẩu người dùng sang định dạng MD5 trước khi lưu vào CSDL
-        private static string Md5(string input)
-        {
-            using (var md5 = MD5.Create())
-            {
-                byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(input));
-                var sb = new StringBuilder();
-                foreach (byte b in hash) sb.Append(b.ToString("x2"));
-                return sb.ToString();
-            }
-        }
-
         // =====================================================================
         // 3.1. HÀM HỖ TRỢ MỞ / ĐÓNG FORM (MODAL) VÀ THÔNG BÁO
         // =====================================================================
@@ -223,8 +211,8 @@ namespace N6_QLKHO
                 return "Vui lòng nhập mật khẩu.";
 
             // Kiểm tra độ dài mật khẩu nếu có nhập
-            if (mk.Length > 0 && (mk.Length < 6 || mk.Length > 50))
-                return "Mật khẩu phải từ 6 đến 50 ký tự.";
+            if (mk.Length > 0 && (String.IsNullOrWhiteSpace(mk) || mk.Length < 8 || mk.Length > 50))
+                return "Mật khẩu phải từ 8 đến 50 ký tự.";
 
             // Kiểm tra độ dài họ tên tối đa
             if (hoTen.Length > 100)
@@ -477,7 +465,7 @@ namespace N6_QLKHO
                 };
                 if (mk.Length > 0)
                 {
-                    string mkLuu = (dangBiKhoa ? AuthHelper.LockPrefix : string.Empty) + Md5(mk);
+                    string mkLuu = (dangBiKhoa ? AuthHelper.LockPrefix : string.Empty) + AuthHelper.HashPassword(mk);
                     ps.Add(P("@mk", SqlDbType.VarChar, 255, mkLuu));
                 }
 
@@ -570,7 +558,8 @@ namespace N6_QLKHO
                     string matKhauMo = AuthHelper.StripLockPrefix(matKhauHienTai);
                     if (string.IsNullOrEmpty(matKhauMo))
                     {
-                        matKhauMo = Md5("123456");
+                        ShowMessage("Hãy đặt mật khẩu mới trước khi mở khóa.", false);
+                        return;
                     }
 
                     DatabaseHelper.ExecuteNonQuery(
@@ -596,47 +585,12 @@ namespace N6_QLKHO
         // =====================================================================
         // 9. CHỨC NĂNG ĐẶT LẠI MẬT KHẨU (RESET PASSWORD)
         // =====================================================================
-        // Đặt lại mật khẩu mặc định của một tài khoản về chuỗi "123456" (đã mã hóa MD5)
+        // Dùng biểu mẫu sửa, giữ nguyên trạng thái khóa và không dùng mật khẩu chung.
         private void DatLaiMatKhau(string ma)
         {
-            if (!KiemTraQuyenAdmin()) return;
-
-            try
-            {
-                DataTable dt = DatabaseHelper.ExecuteQuery(
-                    "SELECT MatKhau, ChucVu FROM NguoiDung WHERE MaNhanVien = @ma",
-                    new SqlParameter[] { P("@ma", SqlDbType.VarChar, 10, ma) });
-
-                if (dt.Rows.Count == 0)
-                {
-                    ShowMessage("Tài khoản " + ma + " không còn tồn tại.", false);
-                    LoadData();
-                    return;
-                }
-
-                bool dangKhoa = AuthHelper.IsLocked(
-                    Convert.ToString(dt.Rows[0]["MatKhau"]),
-                    Convert.ToString(dt.Rows[0]["ChucVu"]));
-
-                string mkMoi = (dangKhoa ? AuthHelper.LockPrefix : string.Empty) + Md5("123456");
-
-                int n = DatabaseHelper.ExecuteNonQuery(
-                    "UPDATE NguoiDung SET MatKhau = @mk WHERE MaNhanVien = @ma",
-                    new SqlParameter[] {
-                        P("@mk", SqlDbType.VarChar, 255, mkMoi),
-                        P("@ma", SqlDbType.VarChar, 10, ma)
-                    });
-
-                LoadData();
-                if (n == 0)
-                    ShowMessage("Tài khoản " + ma + " không còn tồn tại.", false);
-                else
-                    ShowMessage("Đã đặt lại mật khẩu của " + ma + " về 123456.", true);
-            }
-            catch (Exception ex)
-            {
-                ShowMessage(DescribeError(ex, "đặt lại mật khẩu"), false);
-            }
+            MoFormSua(ma);
+            txtSuaMatKhau.Focus();
+            txtSuaMatKhau.Attributes["placeholder"] = "Nhập mật khẩu mới riêng cho tài khoản";
         }
 
         // =====================================================================
@@ -743,7 +697,7 @@ namespace N6_QLKHO
                     new SqlParameter[] {
                         P("@ma", SqlDbType.VarChar, 10, ma),
                         P("@tdn", SqlDbType.VarChar, 50, tenDN),
-                        P("@mk", SqlDbType.VarChar, 255, Md5(mk)),
+                        P("@mk", SqlDbType.VarChar, 255, AuthHelper.HashPassword(mk)),
                         P("@ht", SqlDbType.NVarChar, 100, hoTen),
                         P("@sdt", SqlDbType.VarChar, 15, sdt),
                         P("@dc", SqlDbType.NVarChar, 255, diaChi),

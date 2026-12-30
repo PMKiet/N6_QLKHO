@@ -1,18 +1,18 @@
 /* ==========================================================================
    N6_QLKHO - RESPONSIVE STYLESHEET (assets/css/responsive.css)
    Modern Minimalist Admin Dashboard - Light Theme
-   Includes: Desktop (>1024px), Tablet (<=1024px / <=992px), Mobile (<=768px / <=576px)
+   Includes: Desktop (>1024px), Tablet (<=1024px / <992px), Mobile (<=768px / <=576px)
    ========================================================================== */
 
 /* Desktop (> 1024px) */
 @media (min-width: 1025px) {
     .content-body {
-        padding: 24px 28px;
+        padding: 20px clamp(20px, 1.6vw, 32px);
     }
 }
 
-/* Tablet & Below (<= 992px) */
-@media (max-width: 992px) {
+/* Tablet & Below (< 992px) */
+@media (max-width: 991.98px) {
     .sidebar {
         transform: translateX(calc(-1 * var(--sidebar-width)));
     }
@@ -25,6 +25,7 @@
         display: block;
     }
 
+    .sidebar:not(.show) { visibility: hidden; }
     .main-content {
         margin-left: 0;
     }
@@ -45,14 +46,19 @@
 
 /* Small Tablet / Large Mobile (<= 768px) */
 @media (max-width: 768px) {
-    .page-header,
-    .wms-topbar,
-    .page-header-card {
-        padding: 16px;
-    }
+    .header-breadcrumb { display: none; }
+    .header-page-title { font-size: .96rem; }
+    .wms-topbar, .page-header, .page-header-card, .entry-toolbar, .wms-card-header { flex-wrap: wrap; }
+    .wms-card .d-flex:not(.input-group), .no-print.d-flex { flex-wrap: wrap; }
+    .content-body :is(.btn, .badge) { white-space: normal; }
+    .content-body .btn-lg { padding-inline: 12px; font-size: 1rem; }
+    .content-body .table-responsive .btn { white-space: nowrap; }
+    .modal-dialog-scrollable .modal-body { overscroll-behavior: contain; }
+    .table-responsive { max-width: 100%; }
+    .wms-stepper { flex-wrap: wrap; }
 
     .wms-card-header {
-        padding: 14px 16px;
+        padding: 8px 0 12px;
     }
 
     .modal-header,
@@ -93,7 +99,7 @@
     .page-header,
     .wms-topbar,
     .page-header-card {
-        padding: 14px 16px;
+        padding: 8px 0 12px;
     }
 
     .wms-card-header {
@@ -112,8 +118,10 @@
         padding: 4px;
     }
 
+    .dash-bar-label, .flow-counts { font-size: .72rem; white-space: nowrap; }
+    .dash-bar-pair { gap: 3px; }
     .dash-chart-grid {
-        gap: 8px;
+        gap: 3px;
         padding: 14px 8px 6px;
     }
 

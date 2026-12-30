@@ -75,7 +75,7 @@ namespace N6_QLKHO
                 int lowStockThreshold = cfg.NguongTonToiThieu > 0 ? cfg.NguongTonToiThieu : 10;
 
                 LoadKpiAndSummaryMetrics(expiryDays, lowStockThreshold);
-                LoadSixMonthFlowChart();
+                LoadSixMonthFlowChart(DateTime.Today);
                 LoadCategoryStructure();
                 LoadRecentActivities();
             }
@@ -159,13 +159,13 @@ namespace N6_QLKHO
 
             litPhieuNhapThang.Text = Server.HtmlEncode(nhapThangCount.ToString("N0"));
             litSubPhieuNhap.Text = Server.HtmlEncode(nhapThangCount > 0
-                ? string.Format("Tháng này: {0:N0} VND • Tổng: {1:N0} phiếu", nhapThangTien, nhapTongCount)
-                : string.Format("Tháng này: 0 VND • Lũy kế: {0:N0} phiếu ({1:N0} VND)", nhapTongCount, nhapTongTien));
+                ? string.Format("{0:N0} VND • Lũy kế: {1:N0} phiếu", nhapThangTien, nhapTongCount)
+                : string.Format("Chưa phát sinh • Lũy kế: {0:N0} phiếu ({1:N0} VND)", nhapTongCount, nhapTongTien));
 
             litPhieuXuatThang.Text = Server.HtmlEncode(xuatThangCount.ToString("N0"));
             litSubPhieuXuat.Text = Server.HtmlEncode(xuatThangCount > 0
-                ? string.Format("Tháng này: {0:N0} VND • Tổng: {1:N0} phiếu", xuatThangTien, xuatTongCount)
-                : string.Format("Tháng này: 0 VND • Lũy kế: {0:N0} phiếu ({1:N0} VND)", xuatTongCount, xuatTongTien));
+                ? string.Format("{0:N0} VND • Lũy kế: {1:N0} phiếu", xuatThangTien, xuatTongCount)
+                : string.Format("Chưa phát sinh • Lũy kế: {0:N0} phiếu ({1:N0} VND)", xuatTongCount, xuatTongTien));
 
             litCanhBaoTong.Text = Server.HtmlEncode(tongCanhBao.ToString("N0"));
             litSubCanhBao.Text = Server.HtmlEncode(
@@ -174,7 +174,7 @@ namespace N6_QLKHO
             litCanhBaoBoxSub.Text = Server.HtmlEncode(tongCanhBao > 0
                 ? string.Format("{0:N0} lô hạn dùng (đã hết hạn: {1:N0}) và {2:N0} mặt hàng tồn thấp cần kiểm tra",
                     lotsCanhBao, lotsHetHan, hangTonThap)
-                : "Tất cả lô hàng và mức tồn kho đều đang ở ngưỡng an toàn");
+                : "Không có cảnh báo theo ngưỡng hiện tại");
 
             litGiaTriTonKho.Text = Server.HtmlEncode(giaTriTonKho.ToString("N0") + " VND");
             litSubGiaTriTon.Text = Server.HtmlEncode(
@@ -195,13 +195,15 @@ namespace N6_QLKHO
             else
             {
                 litSubGiaTriXuat.Text = Server.HtmlEncode(
-                    string.Format("Trên tổng {0:N0} phiếu xuất kho", xuatTongCount));
+                    string.Format("{0:N0} phiếu xuất • Chưa có đơn hàng", xuatTongCount));
             }
         }
 
-        private void LoadSixMonthFlowChart()
+        protected System.Web.UI.WebControls.Literal EmptyChart;
+
+        private void LoadSixMonthFlowChart(DateTime asOf)
         {
-            DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            DateTime currentMonth = new DateTime(asOf.Year, asOf.Month, 1);
             DateTime startDate = currentMonth.AddMonths(-5);
             DateTime endDate = currentMonth.AddMonths(1);
 
@@ -215,7 +217,7 @@ namespace N6_QLKHO
                 {
                     Year = m.Year,
                     Month = m.Month,
-                    MonthLabel = string.Format("T{0:00}/{1}", m.Month, m.Year % 100)
+                    MonthLabel = string.Format("T{0:00}/{1:00}", m.Month, m.Year % 100)
                 };
                 months.Add(item);
                 lookup[key] = item;
@@ -284,6 +286,8 @@ namespace N6_QLKHO
                     item.Month, item.Year, item.ExportCount, item.ExportAmount);
             }
 
+            if (maxCount == 0)
+                EmptyChart.Visible = true;
             rptBieuDo6Thang.DataSource = months;
             rptBieuDo6Thang.DataBind();
         }

@@ -100,20 +100,39 @@ namespace N6_QLKHO
             string cleanStored = StripLockPrefix(storedMatKhau);
             if (string.IsNullOrEmpty(cleanStored)) return false;
 
-            // 1. Khớp trực tiếp (cho tài khoản cũ lưu plain text trong DB)
-            if (string.Equals(cleanStored, inputPassword, StringComparison.Ordinal))
+            // Chỉ đọc định dạng cũ. Mọi mật khẩu mới dùng PBKDF2 với salt ngẫu nhiên.
+            if (cleanStored.StartsWith("pbkdf2$", StringComparison.Ordinal))
             {
-                return true;
+                string[] fields = cleanStored.Split('$');
+                if (fields.Length != 3) return false;
+                try
+                {
+                    byte[] salt = Convert.FromBase64String(fields[1]);
+                    byte[] expected = Convert.FromBase64String(fields[2]);
+                    if (salt.Length != 16 || expected.Length != 32) return false;
+                    byte[] actual = Derive(inputPassword, salt);
+                    int diff = 0;
+                    for (int i = 0; i < actual.Length; i++) diff |= actual[i] ^ expected[i];
+                    return diff == 0;
+                }
+                catch (FormatException) { return false; }
             }
+            if (System.Text.RegularExpressions.Regex.IsMatch(cleanStored, "^[A-Fa-f0-9]{32}$"))
+                return string.Equals(cleanStored, Md5(inputPassword), StringComparison.OrdinalIgnoreCase);
+            return string.Equals(cleanStored, inputPassword, StringComparison.Ordinal);
+        }
 
-            // 2. Khớp mã băm MD5 (cho tài khoản tạo mới / cập nhật qua QuanLyTaiKhoan)
-            string md5Input = Md5(inputPassword);
-            if (string.Equals(cleanStored, md5Input, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
+        private static byte[] Derive(string password, byte[] salt)
+        {
+            using (var kdf = new Rfc2898DeriveBytes(password, salt, 600000, HashAlgorithmName.SHA256))
+                return kdf.GetBytes(32);
+        }
 
-            return false;
+        public static string HashPassword(string password)
+        {
+            var salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
+            return "pbkdf2$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(Derive(password, salt));
         }
 
         /// <summary>
@@ -200,7 +219,9 @@ namespace N6_QLKHO
             }
             catch
             {
-                return StripLockPrefix(Convert.ToString(ctx.Session["ChucVu"]));
+                // Không dùng quyền từ phiên cũ nếu không xác minh được tài khoản.
+                Logout(ctx);
+                return string.Empty;
             }
         }
 
@@ -291,9 +312,17 @@ namespace N6_QLKHO
 
     public static class DatabaseHelper
     {
-        // Lấy chuỗi kết nối từ Web.config (hoặc chuỗi mặc định nếu chưa cấu hình Web.config)
-        private static string connectionString = ConfigurationManager.ConnectionStrings["MyDbConnection"]?.ConnectionString
-            ?? "Data Source=.\\SQLEXPRESS;Initial Catalog=N6_QLKHOVATTU;Integrated Security=True;Encrypt=False";
+        private static readonly string connectionString =
+            ConfigurationManager.ConnectionStrings["MyDbConnection"]?.ConnectionString
+            ?? throw new ConfigurationErrorsException("Thiếu cấu hình MyDbConnection.");
+
+        public static DataRow GetItemInfo(string id)
+        {
+            DataTable data = ExecuteQuery("SELECT TenHangHoa, DonViTinh FROM HangHoa WHERE MaHangHoa=@id",
+                new[] { new SqlParameter("@id", id) });
+            if (data.Rows.Count != 1) throw new NghiepVuException("Hàng hóa đã thay đổi. Vui lòng chọn lại.");
+            return data.Rows[0];
+        }
 
         /// <summary>
         /// Thực thi câu lệnh SELECT và trả về DataTable (Dùng để nạp dữ liệu lên GridView, DropDownList...)
@@ -595,6 +624,11 @@ namespace N6_QLKHO
     /// </summary>
     public static class SystemConfigHelper
     {
+        public static int WatchDays(int warningDays)
+        {
+            return Math.Max(warningDays * 2, warningDays + 30);
+        }
+
         private static readonly object _syncLock = new object();
         private const string ConfigVirtualPath = "~/App_Data/system_config.json";
 

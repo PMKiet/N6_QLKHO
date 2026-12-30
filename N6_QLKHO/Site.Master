@@ -6,12 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%: string.IsNullOrWhiteSpace(Page.Title) ? "Tổng Quan" : Page.Title %> - Quản Lý Kho N6</title>
 
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
     <!-- Bootstrap 5 CSS -->
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <!-- FontAwesome 6 Free -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/assets/fa/css/fontawesome.min.css" rel="stylesheet" />
+    <link href="~/assets/fa/css/solid.min.css" rel="stylesheet" />
+    <link href="~/assets/fa/css/regular.min.css" rel="stylesheet" />
+    <link href="~/assets/fa/css/brands.min.css" rel="stylesheet" />
     <!-- Design System & Global Stylesheets (Minimalist Admin Theme) -->
     <link href="~/assets/css/main.css" rel="stylesheet" />
     <link href="~/assets/css/components.css" rel="stylesheet" />
@@ -28,17 +30,17 @@
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
         <!-- 1. SIDEBAR -->
-        <aside class="sidebar" id="sidebarNav">
-            <div class="brand">
+        <aside class="sidebar" id="sidebarNav" aria-label="Điều hướng chính">
+            <div class="brand"><button class="btn btn-sm text-white d-lg-none me-2" type="button" onclick="toggleSidebar(); trigger.focus()" aria-label="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
                 <div class="brand-logo-icon">
                     <i class="fa-solid fa-boxes-stacked fs-5"></i>
                 </div>
                 <div class="overflow-hidden">
                     <div class="d-flex align-items-center gap-2">
                         <span class="brand-title">QL KHO N6</span>
-                        <span class="brand-pro-badge">PRO</span>
+
                     </div>
-                    <small class="brand-subtitle text-truncate">Hệ Thống Quản Lý Kho</small>
+                    <small class="brand-subtitle text-truncate">Quản lý kho vật tư</small>
                 </div>
             </div>
 
@@ -51,7 +53,7 @@
                         <a class="nav-link" href="~/Dashboard.aspx" runat="server">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-chart-pie main-icon"></i>
-                                <span>Dashboard</span>
+                                <span>Tổng quan</span>
                             </span>
                         </a>
                     </li>
@@ -63,7 +65,7 @@
                         <a class="nav-link" data-bs-toggle="collapse" href="#danhmucSubmenu" role="button" aria-expanded="false" aria-controls="danhmucSubmenu">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-boxes-packing main-icon"></i>
-                                <span>Danh Mục Cơ Bản</span>
+                                <span>Danh mục</span>
                             </span>
                             <i class="fa-solid fa-chevron-down"></i>
                         </a>
@@ -91,7 +93,7 @@
                         <a class="nav-link" href="~/TonKho.aspx" runat="server">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-warehouse main-icon"></i>
-                                <span>Quản Lý Tồn Kho (Lô)</span>
+                                <span>Tồn kho theo lô</span>
                             </span>
                         </a>
                     </li>
@@ -103,7 +105,7 @@
                         <a class="nav-link" data-bs-toggle="collapse" href="#khoSubmenu" role="button" aria-expanded="false" aria-controls="khoSubmenu">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-right-left main-icon"></i>
-                                <span>Nhập &amp; Xuất Kho</span>
+                                <span>Nhập và xuất kho</span>
                             </span>
                             <i class="fa-solid fa-chevron-down"></i>
                         </a>
@@ -126,7 +128,7 @@
                         <a class="nav-link" href="~/LichSuKho.aspx" runat="server">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-clock-rotate-left main-icon"></i>
-                                <span>Lịch Sử Nhập &amp; Xuất Kho</span>
+                                <span>Lịch sử giao dịch</span>
                             </span>
                         </a>
                     </li>
@@ -134,7 +136,7 @@
                         <a class="nav-link" href="~/DonDatHang.aspx" runat="server">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-cart-shopping main-icon"></i>
-                                <span>Đơn Đặt Hàng</span>
+                                <span>Đơn đặt hàng</span>
                             </span>
                         </a>
                     </li>
@@ -146,7 +148,7 @@
                         <a class="nav-link" data-bs-toggle="collapse" href="#adminSubmenu" role="button" aria-expanded="false" aria-controls="adminSubmenu">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-user-shield main-icon"></i>
-                                <span>Quản Trị Hệ Thống</span>
+                                <span>Quản trị hệ thống</span>
                             </span>
                             <i class="fa-solid fa-chevron-down"></i>
                         </a>
@@ -154,12 +156,13 @@
                             <ul class="submenu flex-column">
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/QuanLyTaiKhoan.aspx" runat="server">
-                                        <i class="fa-solid fa-users-gear me-2 opacity-75"></i> Quản Lý Tài Khoản
+                                        <i class="fa-solid fa-users-gear me-2 opacity-75"></i> Quản lý tài khoản
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" href="~/CaiDatHeThong.aspx" runat="server">
-                                        <i class="fa-solid fa-sliders me-2 opacity-75"></i> Cài Đặt Hệ Thống
+                                    <a class="nav-link" href="~/SaoLuu.aspx" runat="server"><i class="fa-solid fa-database me-2"></i> Sao lưu và phục hồi</a></li>
+                                <li><a class="nav-link" href="~/CaiDatHeThong.aspx" runat="server">
+                                        <i class="fa-solid fa-sliders me-2 opacity-75"></i> Cài đặt hệ thống
                                     </a>
                                 </li>
                             </ul>
@@ -169,10 +172,14 @@
                         <a class="nav-link" href="~/CanhBao.aspx" runat="server">
                             <span class="menu-icon-text">
                                 <i class="fa-solid fa-triangle-exclamation main-icon"></i>
-                                <span>Cảnh Báo Hạn Dụng</span>
+                                <span>Cảnh báo</span>
                             </span>
                         </a>
                     </li>
+                </ul>
+                <ul class="nav flex-column border-top border-secondary mt-2 pt-2">
+                    <li><a class="nav-link" href="~/HuongDan.aspx" runat="server"><span class="menu-icon-text"><i class="fa-solid fa-circle-question main-icon"></i> Hướng dẫn</span></a></li>
+                    <li><a class="nav-link" href="~/DoiMatKhau.aspx" runat="server"><span class="menu-icon-text"><i class="fa-solid fa-key main-icon"></i> Đổi mật khẩu</span></a></li>
                 </ul>
             </div>
         </aside>
@@ -182,7 +189,7 @@
 
             <header class="top-header">
                 <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-sm btn-light border d-lg-none p-2" type="button" onclick="toggleSidebar()" aria-label="Mở menu">
+                    <button class="btn btn-sm btn-light border d-lg-none p-2" type="button" onclick="toggleSidebar()" id="menuButton" aria-controls="sidebarNav" aria-expanded="false" aria-label="Mở menu">
                         <i class="fa-solid fa-bars fs-5"></i>
                     </button>
                     <div class="header-page-info">
@@ -238,7 +245,7 @@
             </div>
 
             <footer class="app-footer">
-                © <%: DateTime.Now.Year %> <strong>N6_QLKHO</strong> - Hệ Thống Quản Lý Kho Hàng Chuyên Nghiệp.
+                © <%: DateTime.Now.Year %> <strong>N6_QLKHO</strong> - Quản lý kho vật tư
             </footer>
         </main>
 
@@ -246,10 +253,35 @@
 
     <!-- Script tự động đánh dấu active menu đang truy cập -->
     <script>
-        function toggleSidebar() {
-            document.getElementById('sidebarNav').classList.toggle('show');
-            document.getElementById('sidebarOverlay').classList.toggle('show');
+        const rail = document.getElementById('sidebarNav');
+        const trigger = document.getElementById('menuButton');
+        const compact = matchMedia('(max-width: 991.98px)');
+        function setMenu(open) {
+            rail.classList.toggle('show', open);
+            rail.inert = compact.matches && !open;
+            trigger.setAttribute('aria-expanded', String(open));
+            document.getElementById('sidebarOverlay').classList.toggle('show', open);
+            document.querySelector('main').inert = open;
+            if (open) rail.querySelector('a').focus();
         }
+        function toggleSidebar() {
+            setMenu(!rail.classList.contains('show'));
+        }
+        compact.addEventListener('change', () => setMenu(false));
+        setMenu(false);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && rail.classList.contains('show')) {
+                setMenu(false);
+                trigger.focus();
+            }
+        });
+        document.querySelectorAll('label:not([for])').forEach(label => {
+            const field = label.parentElement.querySelector('input:not([type=hidden]),select,textarea');
+            if (field && field.id && !label.contains(field)) label.htmlFor = field.id;
+        });
+        document.querySelectorAll('a[title],button[title]').forEach(el => {
+            if (!el.textContent.trim() && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.title);
+        });
 
         document.addEventListener("DOMContentLoaded", function () {
             let currentPath = window.location.pathname.toLowerCase();
@@ -265,6 +297,7 @@
                     const linkFile = href.split('?')[0].replace(/^~\//, '').split('/').pop().toLowerCase();
                     if (currentFile === linkFile) {
                         link.classList.add('active');
+                        link.setAttribute('aria-current', 'page');
 
                         const parentCollapse = link.closest('.collapse');
                         if (parentCollapse) {

@@ -1,4 +1,4 @@
-<%@ Page Title="Quản Lý Nhà Cung Cấp" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="NhaCungCap.aspx.cs" Inherits="N6_QLKHO.NhaCungCap" %>
+<%@ Page Title="Quản lý nhà cung cấp" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="NhaCungCap.aspx.cs" Inherits="N6_QLKHO.NhaCungCap" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h4 class="page-title mb-0">Quản Lý Nhà Cung Cấp</h4>
+                        <h1 class="page-title mb-0">Quản lý nhà cung cấp</h1>
                         <span class="badge badge-soft-success">Đối tác cung ứng</span>
                     </div>
                     <p class="page-subtitle mt-1">Quản lý hồ sơ đối tác, nhà phân phối vật tư, số điện thoại, email và địa chỉ giao dịch.</p>
@@ -128,7 +128,7 @@
         <asp:PlaceHolder ID="phModalsAdmin" runat="server">
         <!-- MODAL THÊM MỚI NHÀ CUNG CẤP -->
         <div class="modal fade" id="modalThemNCC" tabindex="-1" aria-labelledby="modalThemNCCLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalThemNCCLabel">
@@ -171,7 +171,7 @@
 
         <!-- MODAL CHỈNH SỬA NHÀ CUNG CẤP -->
         <div class="modal fade" id="modalSuaNCC" tabindex="-1" aria-labelledby="modalSuaNCCLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalSuaNCCLabel">

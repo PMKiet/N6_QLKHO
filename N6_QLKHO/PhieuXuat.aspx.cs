@@ -113,7 +113,7 @@ namespace N6_QLKHO
 
             ddlHangHoa.DataSource = DatabaseHelper.ExecuteQuery(
                 "SELECT RTRIM(LTRIM(h.MaHangHoa)) AS MaHangHoa, " +
-                "RTRIM(LTRIM(h.MaHangHoa)) + N' - ' + h.TenHangHoa + N'  (Tồn: ' + " +
+                "RTRIM(LTRIM(h.MaHangHoa)) + N' - ' + h.TenHangHoa + N'  (Có thể xuất: ' + " +
                 "CAST(ISNULL((SELECT SUM(t.SoLuongTon) FROM TonKho t WHERE t.MaHangHoa = h.MaHangHoa AND t.HanSuDung >= CAST(GETDATE() AS date)), 0) AS nvarchar(20)) " +
                 "+ N' ' + h.DonViTinh + N')' AS TenHienThi " +
                 "FROM HangHoa h ORDER BY h.MaHangHoa");
@@ -234,6 +234,7 @@ namespace N6_QLKHO
             DataTable dt = new DataTable("ChiTietXuat");
             dt.Columns.Add("MaHangHoa", typeof(string));
             dt.Columns.Add("TenHangHoa", typeof(string));
+            dt.Columns.Add("DonViTinh", typeof(string));
             dt.Columns.Add("SoLuongXuat", typeof(int));
             dt.Columns.Add("DonGiaXuat", typeof(decimal));
             dt.Columns.Add("ThanhTien", typeof(decimal));
@@ -371,7 +372,7 @@ namespace N6_QLKHO
                 int tonKhaDung = LayTonKhaDung(maHang);
                 if (daCo + soLuong > tonKhaDung)
                 {
-                    HienThiThongBao("Không đủ tồn kho cho \"" + ddlHangHoa.SelectedItem.Text.Split(new string[] { "  (Tồn" }, StringSplitOptions.None)[0] +
+                    HienThiThongBao("Không đủ tồn kho cho \"" + ddlHangHoa.SelectedItem.Text.Split(new string[] { "  (Có thể xuất:" }, StringSplitOptions.None)[0] +
                                     "\": tồn khả dụng " + tonKhaDung.ToString("N0") + ", trong phiếu đã có " + daCo.ToString("N0") +
                                     ", đang thêm " + soLuong.ToString("N0") + ".", "warning");
                     return;
@@ -384,8 +385,8 @@ namespace N6_QLKHO
                 }
                 else
                 {
-                    string tenHang = ddlHangHoa.SelectedItem.Text.Split(new string[] { "  (Tồn" }, StringSplitOptions.None)[0];
-                    dt.Rows.Add(maHang, tenHang, soLuong, donGia, soLuong * donGia);
+                    DataRow item = DatabaseHelper.GetItemInfo(maHang);
+                    dt.Rows.Add(maHang, item["TenHangHoa"], item["DonViTinh"], soLuong, donGia, soLuong * donGia);
                 }
 
                 ViewState["ChiTietXuat"] = dt;
@@ -776,7 +777,7 @@ namespace N6_QLKHO
 
             sb.Append("<table width='100%' border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse;'>");
             sb.Append("<tr style='background-color:#e2e8f0; font-weight:bold; text-align:center;'>");
-            sb.Append("<th>STT</th><th>Mã Hàng</th><th>Tên Hàng Hóa</th><th>Số Lượng</th><th>Đơn Giá (VND)</th><th>Thành Tiền (VND)</th>");
+            sb.Append("<th>STT</th><th>Mã Hàng</th><th>Tên Hàng Hóa</th><th>ĐVT</th><th>Số Lượng</th><th>Đơn Giá (VND)</th><th>Thành Tiền (VND)</th>");
             sb.Append("</tr>");
 
             int stt = 1;
@@ -788,6 +789,7 @@ namespace N6_QLKHO
                 sb.Append("<td align='center'>" + stt + "</td>");
                 sb.Append("<td align='center'>" + Server.HtmlEncode(Convert.ToString(r["MaHangHoa"])) + "</td>");
                 sb.Append("<td>" + Server.HtmlEncode(Convert.ToString(r["TenHangHoa"])) + "</td>");
+                sb.Append("<td>" + Server.HtmlEncode(Convert.ToString(r["DonViTinh"])) + "</td>");
                 sb.Append("<td align='right'>" + Convert.ToInt32(r["SoLuongXuat"]).ToString("N0") + "</td>");
                 sb.Append("<td align='right'>" + Convert.ToDecimal(r["DonGiaXuat"]).ToString("N0") + " VND</td>");
                 sb.Append("<td align='right'><b>" + thanhTien.ToString("N0") + " VND</b></td>");
@@ -795,7 +797,7 @@ namespace N6_QLKHO
                 stt++;
             }
 
-            sb.Append("<tr><td colspan='5' align='right'><b>TỔNG CỘNG THANH TOÁN:</b></td><td align='right'><b>" + tongTien.ToString("N0") + " VND</b></td></tr>");
+            sb.Append("<tr><td colspan='6' align='right'><b>TỔNG CỘNG THANH TOÁN:</b></td><td align='right'><b>" + tongTien.ToString("N0") + " VND</b></td></tr>");
             sb.Append("</table><br/><br/>");
 
             sb.Append("<table width='100%' border='0' style='text-align:center;'><tr>");

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Cảnh Báo Hạn Sử Dụng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CanhBao.aspx.cs" Inherits="N6_QLKHO.CanhBao" %>
+﻿<%@ Page Title="Cảnh báo hạn sử dụng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CanhBao.aspx.cs" Inherits="N6_QLKHO.CanhBao" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -12,8 +12,8 @@
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
                 <div>
-                    <h1 class="page-title mb-1">Cảnh Báo Hạn Sử Dụng &amp; Tồn Tối Thiểu</h1>
-                    <p class="page-subtitle">Giám sát các lô hàng sắp hết hạn theo nguyên tắc FEFO và cảnh báo mặt hàng chạm ngưỡng tồn kho tối thiểu</p>
+                    <h1 class="page-title mb-1">Cảnh báo hạn sử dụng &amp; tồn tối thiểu</h1>
+                    <p class="page-subtitle">Giám sát các lô hàng sắp hết hạn theo nguyên tắc FEFO và cảnh báo mặt hàng dưới ngưỡng tồn kho tối thiểu</p>
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -79,7 +79,7 @@
                         <div>
                             <div class="stat-label">Còn Hạn An Toàn</div>
                             <div class="stat-value text-success">
-                                <asp:Literal ID="litTyLeAnToan" runat="server" Text="100%" />
+                                <asp:Literal ID="litTyLeAnToan" runat="server" Text="—" />
                             </div>
                             <div class="stat-sub">
                                 <span class="badge badge-soft-success me-1"><i class="fa-solid fa-shield-check me-1"></i>Ổn định</span>

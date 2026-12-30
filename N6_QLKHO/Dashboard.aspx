@@ -12,7 +12,7 @@
                     <i class="fa-solid fa-chart-pie"></i>
                 </div>
                 <div>
-                    <h1 class="page-title">Tổng Quan Hệ Thống Kho</h1>
+                    <h1 class="page-title">Tổng quan kho</h1>
                     <p class="page-subtitle">Theo dõi chỉ số tồn kho, luồng nhập xuất và truy cập nhanh các phân hệ nghiệp vụ</p>
                 </div>
             </div>
@@ -54,7 +54,7 @@
                 <div class="stat-card stat-success">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Phiếu nhập tháng này</div>
+                            <div class="stat-label">Phiếu nhập · <%: DateTime.Today.ToString("MM/yyyy") %></div>
                             <div class="stat-value"><asp:Literal ID="litPhieuNhapThang" runat="server" Text="0" /></div>
                             <div class="stat-sub text-success fw-medium">
                                 <i class="fa-solid fa-arrow-trend-up me-1"></i><asp:Literal ID="litSubPhieuNhap" runat="server" />
@@ -71,7 +71,7 @@
                 <div class="stat-card stat-warning">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Phiếu xuất tháng này</div>
+                            <div class="stat-label">Phiếu xuất · <%: DateTime.Today.ToString("MM/yyyy") %></div>
                             <div class="stat-value"><asp:Literal ID="litPhieuXuatThang" runat="server" Text="0" /></div>
                             <div class="stat-sub text-warning fw-medium">
                                 <i class="fa-solid fa-truck-fast me-1"></i><asp:Literal ID="litSubPhieuXuat" runat="server" />
@@ -109,7 +109,7 @@
                     <div class="wms-card-header">
                         <h2 class="section-title">
                             <i class="fa-solid fa-chart-column"></i>
-                            Biểu Đồ Luồng Nhập - Xuất Kho (6 Tháng Gần Nhất)
+                            Số phiếu theo tháng · 6 tháng gần nhất
                         </h2>
                         <div class="d-flex align-items-center gap-3 small fw-semibold text-secondary">
                             <span class="d-inline-flex align-items-center gap-2">
@@ -121,10 +121,12 @@
                         </div>
                     </div>
                     <div class="p-4">
+                        <asp:Literal runat="server" ID="EmptyChart" Visible="false" Text="Chưa phát sinh phiếu nhập hoặc xuất trong 6 tháng này." />
                         <div class="dash-chart-grid mb-3">
                             <asp:Repeater ID="rptBieuDo6Thang" runat="server">
                                 <ItemTemplate>
                                     <div class="dash-bar-col">
+                                        <div class="flow-counts"><span><%# Eval("ImportCount") %></span> / <span><%# Eval("ExportCount") %></span></div>
                                         <div class="dash-bar-pair">
                                             <div class="dash-bar bar-import" style='<%# "height: " + Eval("ImportHeightPct") + "%;" %>' title='<%# Server.HtmlEncode(Convert.ToString(Eval("ImportTooltip"))) %>'></div>
                                             <div class="dash-bar bar-export" style='<%# "height: " + Eval("ExportHeightPct") + "%;" %>' title='<%# Server.HtmlEncode(Convert.ToString(Eval("ExportTooltip"))) %>'></div>

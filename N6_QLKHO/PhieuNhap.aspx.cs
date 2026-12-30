@@ -229,6 +229,7 @@ namespace N6_QLKHO
             DataTable dt = new DataTable("ChiTietNhap");
             dt.Columns.Add("MaHangHoa", typeof(string));
             dt.Columns.Add("TenHangHoa", typeof(string));
+            dt.Columns.Add("DonViTinh", typeof(string));
             dt.Columns.Add("SoLuongNhap", typeof(int));
             dt.Columns.Add("DonGiaNhap", typeof(decimal));
             dt.Columns.Add("HanSuDungLo", typeof(DateTime));
@@ -355,7 +356,7 @@ namespace N6_QLKHO
                     }
                 }
 
-                string tenHang = ddlHangHoa.SelectedItem.Text.Split(new string[] { "  (" }, StringSplitOptions.None)[0];
+                DataRow item = DatabaseHelper.GetItemInfo(maHang);
 
                 if (dongCu != null)
                 {
@@ -376,7 +377,7 @@ namespace N6_QLKHO
                 }
                 else
                 {
-                    dt.Rows.Add(maHang, tenHang, soLuong, donGia, hanLo.Date, soLuong * donGia);
+                    dt.Rows.Add(maHang, item["TenHangHoa"], item["DonViTinh"], soLuong, donGia, hanLo.Date, soLuong * donGia);
                 }
 
                 ViewState["ChiTietNhap"] = dt;
@@ -683,7 +684,7 @@ namespace N6_QLKHO
 
             sb.Append("<table width='100%' border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse;'>");
             sb.Append("<tr style='background-color:#e2e8f0; font-weight:bold; text-align:center;'>");
-            sb.Append("<th>STT</th><th>Mã Hàng</th><th>Tên Hàng Hóa</th><th>Số Lượng</th><th>Đơn Giá (VND)</th><th>Hạn Dùng Lô</th><th>Thành Tiền (VND)</th>");
+            sb.Append("<th>STT</th><th>Mã Hàng</th><th>Tên Hàng Hóa</th><th>ĐVT</th><th>Số Lượng</th><th>Đơn Giá (VND)</th><th>Hạn Dùng Lô</th><th>Thành Tiền (VND)</th>");
             sb.Append("</tr>");
 
             int stt = 1;
@@ -695,6 +696,7 @@ namespace N6_QLKHO
                 sb.Append("<td align='center'>" + stt + "</td>");
                 sb.Append("<td align='center'>" + Server.HtmlEncode(Convert.ToString(r["MaHangHoa"])) + "</td>");
                 sb.Append("<td>" + Server.HtmlEncode(Convert.ToString(r["TenHangHoa"])) + "</td>");
+                sb.Append("<td>" + Server.HtmlEncode(Convert.ToString(r["DonViTinh"])) + "</td>");
                 sb.Append("<td align='right'>" + Convert.ToInt32(r["SoLuongNhap"]).ToString("N0") + "</td>");
                 sb.Append("<td align='right'>" + Convert.ToDecimal(r["DonGiaNhap"]).ToString("N0") + " VND</td>");
                 sb.Append("<td align='center'>" + Convert.ToDateTime(r["HanSuDungLo"]).ToString("dd/MM/yyyy") + "</td>");
@@ -703,7 +705,7 @@ namespace N6_QLKHO
                 stt++;
             }
 
-            sb.Append("<tr><td colspan='6' align='right'><b>TỔNG CỘNG THANH TOÁN:</b></td><td align='right'><b>" + tongTien.ToString("N0") + " VND</b></td></tr>");
+            sb.Append("<tr><td colspan='7' align='right'><b>TỔNG CỘNG THANH TOÁN:</b></td><td align='right'><b>" + tongTien.ToString("N0") + " VND</b></td></tr>");
             sb.Append("</table><br/><br/>");
 
             sb.Append("<table width='100%' border='0' style='text-align:center;'><tr>");

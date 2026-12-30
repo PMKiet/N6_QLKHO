@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Quản Lý Tồn Kho Theo Lô" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="TonKho.aspx.cs" Inherits="N6_QLKHO.TonKho" %>
+﻿<%@ Page Title="Quản lý tồn kho theo lô" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="TonKho.aspx.cs" Inherits="N6_QLKHO.TonKho" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h4 class="page-title mb-0">Quản Lý Tồn Kho Theo Lô</h4>
+                        <h1 class="page-title mb-0">Quản lý tồn kho theo lô</h1>
                         <span class="badge badge-soft-primary">Kiểm soát FEFO</span>
                     </div>
                     <p class="page-subtitle mt-1">Theo dõi số lượng tồn khả dụng theo từng lô hạn sử dụng, tự động ưu tiên xuất lô hết hạn trước (FEFO).</p>
@@ -131,7 +131,8 @@
                         <label class="form-label-wms">Trạng thái lô hạn dùng</label>
                         <asp:DropDownList ID="ddlTrangThaiLo" runat="server" CssClass="form-select">
                             <asp:ListItem Value="" Text="-- Tất cả trạng thái lô --" />
-                            <asp:ListItem Value="safe" Text="Còn hạn an toàn (&gt; 30 ngày)" />
+                            <asp:ListItem Value="safe" Text="Còn hạn an toàn" />
+                            <asp:ListItem Value="watch" Text="Cần theo dõi" />
                             <asp:ListItem Value="warning" Text="Sắp hết hạn (0 - 30 ngày)" />
                             <asp:ListItem Value="expired" Text="Đã hết hạn sử dụng" />
                             <asp:ListItem Value="outofstock" Text="Hết tồn kho (Số lượng = 0)" />

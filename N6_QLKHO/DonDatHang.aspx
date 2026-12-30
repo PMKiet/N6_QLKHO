@@ -1,4 +1,4 @@
-<%@ Page Title="Quản Lý Đơn Đặt Hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DonDatHang.aspx.cs" Inherits="N6_QLKHO.DonDatHang" %>
+<%@ Page Title="Quản lý đơn đặt hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DonDatHang.aspx.cs" Inherits="N6_QLKHO.DonDatHang" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -15,7 +15,7 @@
                     <i class="fa-solid fa-cart-shopping"></i>
                 </div>
                 <div>
-                    <h1 class="page-title mb-1">Quản Lý Đơn Đặt Hàng</h1>
+                    <h1 class="page-title mb-1">Quản lý đơn đặt hàng</h1>
                     <p class="page-subtitle">Tra cứu, xem chi tiết, thêm mới và cập nhật đơn đặt hàng của khách hàng</p>
                 </div>
             </div>

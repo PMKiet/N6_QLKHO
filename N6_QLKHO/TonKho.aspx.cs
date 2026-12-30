@@ -45,7 +45,8 @@ namespace N6_QLKHO
             ListItem safeItem = ddlTrangThaiLo.Items.FindByValue("safe");
             if (safeItem != null)
             {
-                safeItem.Text = "Còn hạn an toàn (> " + warnDays + " ngày)";
+                ddlTrangThaiLo.Items.FindByValue("watch").Text = "Theo dõi (" + (warnDays + 1) + " - " + SystemConfigHelper.WatchDays(warnDays) + " ngày)";
+                safeItem.Text = "Còn hạn an toàn (> " + SystemConfigHelper.WatchDays(warnDays) + " ngày)";
             }
 
             ListItem warningItem = ddlTrangThaiLo.Items.FindByValue("warning");
@@ -133,8 +134,13 @@ namespace N6_QLKHO
             switch (cleanStatus)
             {
                 case "safe":
-                    sql.Append(" AND t.SoLuongTon > 0 AND DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) > @WarnDays");
-                    parameters.Add(new SqlParameter("@WarnDays", warnDays));
+                    sql.Append(" AND t.SoLuongTon > 0 AND DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) > @WatchDays");
+                    parameters.Add(new SqlParameter("@WatchDays", SystemConfigHelper.WatchDays(warnDays)));
+                    break;
+                case "watch":
+                    sql.Append(" AND t.SoLuongTon > 0 AND DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) BETWEEN @MinDays AND @MaxDays");
+                    parameters.Add(new SqlParameter("@MinDays", warnDays + 1));
+                    parameters.Add(new SqlParameter("@MaxDays", SystemConfigHelper.WatchDays(warnDays)));
                     break;
                 case "warning":
                     sql.Append(" AND t.SoLuongTon > 0 AND DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) BETWEEN 0 AND @WarnDays");
@@ -353,6 +359,8 @@ namespace N6_QLKHO
             {
                 return "<span class='badge badge-soft-warning'><i class='fa-solid fa-clock me-1'></i>Sắp hết hạn</span>";
             }
+            if (soNgay <= SystemConfigHelper.WatchDays(GetWarningDaysThreshold()))
+                return "<span class='badge badge-soft-info'>Cần theo dõi</span>";
             return "<span class='badge badge-soft-success'><i class='fa-solid fa-circle-check me-1'></i>Còn hạn an toàn</span>";
         }
 
@@ -400,6 +408,7 @@ namespace N6_QLKHO
             if (soLuong <= 0) return "Hết tồn kho";
             if (soNgay < 0) return "Đã hết hạn";
             if (soNgay <= warnDays) return "Sắp hết hạn";
+            if (soNgay <= SystemConfigHelper.WatchDays(warnDays)) return "Cần theo dõi";
             return "Còn hạn an toàn";
         }
 
@@ -407,7 +416,8 @@ namespace N6_QLKHO
         {
             switch ((value ?? string.Empty).Trim().ToLowerInvariant())
             {
-                case "safe": return "Còn hạn an toàn (> " + warnDays + " ngày)";
+                case "watch": return "Theo dõi (" + (warnDays + 1) + " - " + SystemConfigHelper.WatchDays(warnDays) + " ngày)";
+                case "safe": return "Còn hạn an toàn (> " + SystemConfigHelper.WatchDays(warnDays) + " ngày)";
                 case "warning": return "Sắp hết hạn (0 - " + warnDays + " ngày)";
                 case "expired": return "Đã hết hạn sử dụng";
                 case "outofstock": return "Hết tồn kho (Số lượng = 0)";

@@ -1,4 +1,4 @@
-<%@ Page Title="Lập Phiếu Xuất Kho" Language="C#" MasterPageFile="~/Site.Master" ResponseEncoding="utf-8" ContentType="text/html; charset=utf-8" AutoEventWireup="true" CodeBehind="PhieuXuat.aspx.cs" Inherits="N6_QLKHO.PhieuXuat" %>
+<%@ Page Title="Lập phiếu xuất kho" Language="C#" MasterPageFile="~/Site.Master" ResponseEncoding="utf-8" ContentType="text/html; charset=utf-8" AutoEventWireup="true" CodeBehind="PhieuXuat.aspx.cs" Inherits="N6_QLKHO.PhieuXuat" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -12,7 +12,7 @@
                 <div class="page-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h4 class="page-title mb-0">Lập Phiếu Xuất Kho</h4>
+                        <h1 class="page-title mb-0">Lập phiếu xuất kho</h1>
                         <span class="badge badge-soft-primary">Mẫu 02-VT</span>
                     </div>
                     <p class="page-subtitle mt-1">Tạo phiếu xuất theo đơn hàng hoặc xuất trực tiếp &bull; Trừ tồn kho tự động theo nguyên tắc FEFO</p>
@@ -57,7 +57,7 @@
                             <label class="form-label-wms">Ngày Xuất Kho <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-regular fa-calendar-check"></i></span>
-                                <asp:TextBox ID="txtNgayXuat" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                                <asp:TextBox ID="txtNgayXuat" runat="server" CssClass="form-control fw-semibold tabular-nums" TextMode="Date"></asp:TextBox>
                             </div>
                             <div class="form-text small">Không được chọn ngày trong tương lai</div>
                         </div>
@@ -112,7 +112,7 @@
                                 <asp:DropDownList ID="ddlHangHoa" runat="server" CssClass="form-select" onchange="chonHang()">
                                     <asp:ListItem Text="-- Chọn hàng hóa cần xuất --" Value="" />
                                 </asp:DropDownList>
-                                <div class="form-text small">Hiển thị tồn khả dụng chưa hết hạn</div>
+                                <div class="form-text small"><span id="soDu" class="fw-semibold text-primary" aria-live="polite">Chỉ tính các lô còn hạn</span></div>
                             </div>
                             <div class="col-6 col-lg-2">
                                 <label class="form-label-wms">Số Lượng <span class="text-danger">*</span></label>
@@ -162,6 +162,7 @@
                                         <span class="fw-semibold text-dark"><%# Server.HtmlEncode(Convert.ToString(Eval("TenHangHoa"))) %></span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
+                                <asp:BoundField DataField="DonViTinh" HeaderText="ĐVT" />
                                 <asp:BoundField DataField="SoLuongXuat" HeaderText="Số Lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
                                 <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn Giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
                                 <asp:BoundField DataField="ThanhTien" HeaderText="Thành Tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-primary col-nowrap tabular-nums" />
@@ -189,7 +190,7 @@
 
             <!-- NÚT XEM TRƯỚC -->
             <div class="d-flex justify-content-end mb-4">
-                <asp:Button ID="btnXemTruoc" runat="server" Text="Tiếp tục: Xem trước phiếu xuất →" CssClass="btn btn-primary btn-lg px-5 shadow-sm fw-bold" OnClick="btnXemTruoc_Click" />
+                <asp:Button ID="btnXemTruoc" runat="server" Text="Tiếp tục: Xem trước phiếu xuất →" CssClass="btn btn-primary btn-lg px-md-5 shadow-sm fw-bold" OnClick="btnXemTruoc_Click" />
             </div>
 
         </asp:Panel>
@@ -245,6 +246,7 @@
                                 </asp:TemplateField>
                                 <asp:BoundField DataField="MaHangHoa" HeaderText="Mã Hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap fw-semibold" />
                                 <asp:BoundField DataField="TenHangHoa" HeaderText="Tên Hàng Hóa" />
+                                <asp:BoundField DataField="DonViTinh" HeaderText="ĐVT" />
                                 <asp:BoundField DataField="SoLuongXuat" HeaderText="Số Lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
                                 <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn Giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
                                 <asp:BoundField DataField="ThanhTien" HeaderText="Thành Tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
@@ -278,7 +280,7 @@
 
             <div class="d-flex justify-content-end gap-2 mb-4 no-print">
                 <asp:Button ID="btnQuayLai" runat="server" Text="← Quay lại chỉnh sửa" CssClass="btn btn-outline-secondary btn-lg px-4 fw-semibold" OnClick="btnQuayLai_Click" CausesValidation="false" />
-                <asp:Button ID="btnLuuPhieuXuat" runat="server" Text="Xác nhận lập phiếu xuất" CssClass="btn btn-primary btn-lg px-5 shadow-sm fw-bold" OnClick="btnLuuPhieuXuat_Click" UseSubmitBehavior="false" OnClientClick="this.disabled = true; this.value = 'Đang lưu...';" />
+                <asp:Button ID="btnLuuPhieuXuat" runat="server" Text="Xác nhận lập phiếu xuất" CssClass="btn btn-primary btn-lg px-md-5 shadow-sm fw-bold" OnClick="btnLuuPhieuXuat_Click" UseSubmitBehavior="false" OnClientClick="this.disabled = true; this.value = 'Đang lưu...';" />
             </div>
         </asp:Panel>
 
@@ -358,6 +360,11 @@
                 var s = document.createElement('div');
                 s.textContent = msg;
                 d.appendChild(s);
+                if (el) {
+                    el.closest('.row').before(box);
+                    el.setAttribute('aria-describedby', 'clientErr');
+                    box.setAttribute('role','alert');
+                }
                 box.appendChild(d);
                 if (el) { el.classList.add('is-invalid'); el.focus(); }
                 return false;
@@ -383,7 +390,14 @@
                 return true;
             };
 
+            function showAvailable() {
+                var option = $(ID_HH).selectedOptions[0];
+                var match = option && option.text.match(/\(Có thể xuất: (.+)\)$/);
+                $('soDu').textContent = match ? 'Có thể xuất: ' + match[1] : 'Chỉ tính các lô còn hạn';
+            }
+            if ($(ID_HH)) showAvailable();
             window.chonHang = function () {
+                showAvailable();
                 var ma = $(ID_HH).value ? $(ID_HH).value.trim() : '';
                 if (ma && typeof giaMacDinh !== 'undefined' && giaMacDinh[ma] !== undefined) {
                     $(ID_GIA).value = giaMacDinh[ma];

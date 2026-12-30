@@ -5,34 +5,37 @@
              Breadcrumb, Main Layout, Footer, Login & Print Layout
    ========================================================================== */
 
+.text-warning { --bs-warning-rgb: 148, 77, 5; }
 :root {
     /* Layout Dimensions */
-    --sidebar-width: 264px;
-    --header-height: 68px;
+    --sidebar-width: 248px;
+    --header-height: 62px;
 
     /* Modern Minimalist Palette (Light Theme) */
-    --bg-main: #F5F7FA;
-    --bg-body: #F5F7FA;
+
+    --bs-secondary-rgb: 72, 91, 116;
+    --bg-main: #f2f5fa;
+    --bg-body: #f2f5fa;
     --bg-card: #FFFFFF;
     --bg-subtle: #F9FAFB;
 
-    --sidebar-bg: #111827;
-    --sidebar-brand-bg: #111827;
+    --sidebar-bg: #102444;
+    --sidebar-brand-bg: #102444;
     --sidebar-hover-bg: #1F2937;
-    --sidebar-active-bg: #2563EB;
+    --sidebar-active-bg: #165ad6;
 
     /* Primary & Semantic Colors */
-    --primary-color: #2563EB;
+    --primary-color: #165ad6;
     --primary-hover: #1D4ED8;
     --primary-soft: #EFF6FF;
     --primary-border: #BFDBFE;
 
-    --success-color: #059669;
+    --success-color: #087653;
     --success-hover: #047857;
     --success-soft: #ECFDF5;
     --success-border: #A7F3D0;
 
-    --warning-color: #D97706;
+    --warning-color: #a65308;
     --warning-hover: #B45309;
     --warning-soft: #FFFBEB;
     --warning-border: #FDE68A;
@@ -42,25 +45,25 @@
     --danger-soft: #FEF2F2;
     --danger-border: #FECACA;
 
-    --info-color: #2563EB;
+    --info-color: #165ad6;
     --info-hover: #1D4ED8;
     --info-soft: #EFF6FF;
     --info-border: #BFDBFE;
 
-    --indigo-color: #2563EB;
+    --indigo-color: #165ad6;
     --indigo-soft: #EFF6FF;
 
     /* Typography Colors */
     --text-main: #1F2937;
     --text-body: #1F2937;
-    --text-secondary: #6B7280;
-    --text-muted: #6B7280;
-    --text-sidebar: #D1D5DB;
-    --text-sidebar-muted: #9CA3AF;
+    --text-secondary: #506178;
+    --text-muted: #506178;
+    --text-sidebar: #dfebff;
+    --text-sidebar-muted: #acbfdb;
 
     /* Borders, Radius & Minimalist Shadows */
-    --border-color: #E5E7EB;
-    --border-input: #E5E7EB;
+    --border-color: #dbe3ee;
+    --border-input: #b7c6da;
     --radius-sm: 6px;
     --radius-md: 8px;
     --radius-lg: 10px;
@@ -70,14 +73,14 @@
     --shadow-lg: 0 12px 24px -4px rgba(17, 24, 39, 0.12);
 
     /* WMS Shell Unified Variables */
-    --wms-accent: #2563EB;
+    --wms-accent: #165ad6;
     --wms-accent-dark: #1D4ED8;
     --wms-accent-soft: #EFF6FF;
     --wms-accent-border: #BFDBFE;
     --wms-slate-900: #1F2937;
     --wms-slate-700: #374151;
-    --wms-slate-500: #6B7280;
-    --wms-border: #E5E7EB;
+    --wms-slate-500: #506178;
+    --wms-border: #dbe3ee;
 }
 
 /* ==========================================================================
@@ -90,12 +93,11 @@
 }
 
 body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
     background-color: var(--bg-main);
     color: var(--text-main);
-    overflow-x: hidden;
     margin: 0;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
@@ -124,11 +126,12 @@ a {
 .sidebar {
     width: var(--sidebar-width);
     height: 100vh;
+    height: 100dvh;
     background-color: var(--sidebar-bg);
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1050;
+    z-index: 1035;
     transition: transform 0.25s ease, width 0.25s ease;
     display: flex;
     flex-direction: column;
@@ -136,7 +139,7 @@ a {
 }
 
 .sidebar .brand {
-    padding: 18px 20px;
+    padding: 14px 16px;
     background-color: var(--sidebar-brand-bg);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -212,7 +215,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.875rem;
+    font-size: 0.94rem;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
@@ -305,7 +308,7 @@ a {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    transition: margin-left 0.25s ease;
+    min-width: 0;
 }
 
 .top-header {
@@ -318,7 +321,7 @@ a {
     padding: 0 24px;
     position: sticky;
     top: 0;
-    z-index: 1040;
+    z-index: 1030;
 }
 
 .header-page-info {
@@ -369,7 +372,7 @@ a {
 
 .user-badge:hover {
     background: #FFFFFF;
-    border-color: #D1D5DB;
+    border-color: #dfebff;
     color: var(--text-main);
 }
 
@@ -414,11 +417,12 @@ a {
     width: 100vw;
     height: 100vh;
     background: rgba(17, 24, 39, 0.45);
-    z-index: 1045;
+    z-index: 1034;
 }
 
 .content-body {
-    padding: 24px;
+    padding: 20px 24px;
+    min-width: 0;
     flex: 1 0 auto;
 }
 
@@ -434,31 +438,14 @@ a {
 /* ==========================================================================
    4. PAGE HEADER, TOPBAR & STEPPER
    ========================================================================== */
-.wms-shell,
-.wms-shell.wms-theme-emerald,
-.wms-shell.wms-theme-sky,
-.wms-shell.wms-theme-amber,
-.wms-shell.wms-theme-indigo,
-.wms-shell.wms-theme-rose {
-    --wms-accent: #2563EB;
-    --wms-accent-dark: #1D4ED8;
-    --wms-accent-soft: #EFF6FF;
-    --wms-accent-border: #BFDBFE;
-    --wms-slate-900: #1F2937;
-    --wms-slate-700: #374151;
-    --wms-slate-500: #6B7280;
-    --wms-border: #E5E7EB;
-}
-
 .page-header,
 .wms-topbar,
 .page-header-card {
-    background: #FFFFFF;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 18px 24px;
-    box-shadow: var(--shadow-xs);
-    margin-bottom: 20px;
+    padding: 4px 0 14px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .page-icon,
@@ -479,8 +466,8 @@ a {
 }
 
 .page-title {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: clamp(1.2rem,1.6vw,1.55rem);
+    font-weight: 700;
     color: var(--text-main);
     margin-bottom: 0.15rem;
 }
@@ -554,7 +541,7 @@ body.login-page {
 
 .login-wrapper {
     width: 100%;
-    max-width: 960px;
+    max-width: 1020px;
     background: #FFFFFF;
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -563,10 +550,10 @@ body.login-page {
 }
 
 .brand-panel {
-    background: linear-gradient(145deg, #0F172A 0%, #111827 100%);
+    background: linear-gradient(145deg, #102444, #103e83);
     background-color: #0F172A;
     color: #FFFFFF;
-    padding: 44px 40px;
+    padding: clamp(26px, 3vw, 50px);
     position: relative;
     overflow: hidden;
     display: flex;
@@ -614,10 +601,8 @@ body.login-page {
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 0;
+    border-top: 1px solid rgba(255,255,255,.18);
     margin-bottom: 12px;
 }
 
@@ -626,7 +611,7 @@ body.login-page {
     height: 36px;
     border-radius: var(--radius-sm);
     background: rgba(37, 99, 235, 0.2);
-    color: #60A5FA;
+    color: #b9dcff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -634,7 +619,7 @@ body.login-page {
 }
 
 .form-panel {
-    padding: 44px 40px;
+    padding: clamp(26px, 3vw, 50px);
     background: #FFFFFF;
 }
 
@@ -723,6 +708,9 @@ body.login-page {
         margin-left: 0 !important;
     }
 
+    .phieu-in .table-responsive { overflow: visible; }
+    .phieu-in .table-custom :is(th,td) { padding: 4pt; font-size: 9pt; white-space: normal; }
+    .phieu-in tr { break-inside: avoid; }
     .phieu-in {
         position: absolute;
         left: 0;
@@ -730,12 +718,12 @@ body.login-page {
         width: 100%;
         box-sizing: border-box;
         margin: 0 !important;
-        padding: 14mm 14mm 12mm !important;
+        padding: 5mm !important;
         background: #FFFFFF !important;
         border: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        color: #111827 !important;
+        color: #102444 !important;
         font-size: 11pt;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -747,19 +735,19 @@ body.login-page {
 
     .phieu-in .text-primary,
     .phieu-in .text-success {
-        color: #111827 !important;
+        color: #102444 !important;
     }
 
     .phieu-in .bg-light {
         background: #FFFFFF !important;
-        border: 1px solid #9CA3AF !important;
+        border: 1px solid #acbfdb !important;
         border-radius: 6px !important;
     }
 
     .phieu-in .badge,
     .phieu-in .pay-badge {
         background: #FFFFFF !important;
-        color: #111827 !important;
+        color: #102444 !important;
         border: 1px solid #4B5563 !important;
     }
 
@@ -778,12 +766,12 @@ body.login-page {
         border: 1px solid #4B5563 !important;
         padding: 5px 7px !important;
         background: transparent !important;
-        color: #111827 !important;
+        color: #102444 !important;
         vertical-align: middle;
     }
 
     .phieu-in th {
-        background: #E5E7EB !important;
+        background: #dbe3ee !important;
         font-weight: 700;
         text-transform: none;
     }
@@ -815,7 +803,7 @@ body.login-page {
     }
 
     .table-custom th {
-        background: #E5E7EB !important;
+        background: #dbe3ee !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -823,6 +811,6 @@ body.login-page {
     .print-zone .pay-badge {
         border: 1px solid #4B5563;
         background: #FFFFFF !important;
-        color: #111827 !important;
+        color: #102444 !important;
     }
 }

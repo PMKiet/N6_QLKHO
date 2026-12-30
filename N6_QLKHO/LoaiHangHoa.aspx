@@ -1,4 +1,4 @@
-<%@ Page Title="Quản Lý Loại Hàng Hóa" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="LoaiHangHoa.aspx.cs" Inherits="N6_QLKHO.LoaiHangHoa" %>
+<%@ Page Title="Quản lý loại hàng hóa" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="LoaiHangHoa.aspx.cs" Inherits="N6_QLKHO.LoaiHangHoa" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h4 class="page-title mb-0">Quản Lý Loại Hàng Hóa</h4>
+                        <h1 class="page-title mb-0">Quản lý loại hàng hóa</h1>
                         <span class="badge badge-soft-info">Phân nhóm vật tư</span>
                     </div>
                     <p class="page-subtitle mt-1">Quản lý các nhóm danh mục, phân loại hàng hóa và vật tư lưu trữ trong kho.</p>
@@ -128,7 +128,7 @@
         <asp:PlaceHolder ID="phModalsAdmin" runat="server">
         <!-- MODAL THÊM MỚI LOẠI HÀNG HÓA -->
         <div class="modal fade" id="modalThemLoai" tabindex="-1" aria-labelledby="modalThemLoaiLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalThemLoaiLabel">
@@ -165,7 +165,7 @@
 
         <!-- MODAL CHỈNH SỬA LOẠI HÀNG HÓA -->
         <div class="modal fade" id="modalSuaLoai" tabindex="-1" aria-labelledby="modalSuaLoaiLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
                 <div class="modal-content overflow-hidden">
                     <div class="modal-header modal-header-modern">
                         <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="modalSuaLoaiLabel">

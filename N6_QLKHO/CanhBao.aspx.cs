@@ -57,7 +57,7 @@ namespace N6_QLKHO
         {
             SystemConfigData cfg = SystemConfigHelper.Load();
             _warnDays = (cfg != null && cfg.CanhBaoHanDung > 0) ? cfg.CanhBaoHanDung : 30;
-            _watchDays = Math.Max(_warnDays * 2, _warnDays + 30);
+            _watchDays = SystemConfigHelper.WatchDays(_warnDays);
             _nguongTonToiThieu = (cfg != null && cfg.NguongTonToiThieu > 0) ? Math.Max(1, cfg.NguongTonToiThieu) : 10;
 
             litLabelSapHetHan.Text = "Sắp Hết Hạn (&le; " + _warnDays + " Ngày)";
@@ -134,7 +134,7 @@ namespace N6_QLKHO
                     ISNULL(SUM(CASE WHEN DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) BETWEEN 0 AND @WarnDays THEN 1 ELSE 0 END), 0) AS LoSapHetHan,
                     ISNULL(SUM(CASE WHEN DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) BETWEEN 0 AND @WarnDays THEN t.SoLuongTon ELSE 0 END), 0) AS SLSapHetHan,
                     ISNULL(SUM(CASE WHEN DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) BETWEEN (@WarnDays + 1) AND @WatchDays THEN 1 ELSE 0 END), 0) AS LoTheoDoi,
-                    ISNULL(SUM(CASE WHEN DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) > @WarnDays THEN 1 ELSE 0 END), 0) AS LoAnToan
+                    ISNULL(SUM(CASE WHEN DATEDIFF(day, CAST(GETDATE() AS date), t.HanSuDung) > @WatchDays THEN 1 ELSE 0 END), 0) AS LoAnToan
                 FROM TonKho t
                 INNER JOIN HangHoa h ON RTRIM(LTRIM(t.MaHangHoa)) = RTRIM(LTRIM(h.MaHangHoa))
                 WHERE t.SoLuongTon > 0";
@@ -178,14 +178,14 @@ namespace N6_QLKHO
 
             if (tongLo == 0)
             {
-                litTyLeAnToan.Text = "100%";
+                litTyLeAnToan.Text = "—";
                 litSubAnToan.Text = "Chưa có lô hàng tồn kho";
             }
             else
             {
                 double tyLe = Math.Round((double)loAnToan * 100.0 / tongLo, 1);
-                litTyLeAnToan.Text = tyLe.ToString("0.#", CultureInfo.InvariantCulture) + "%";
-                litSubAnToan.Text = HttpUtility.HtmlEncode(loAnToan.ToString("N0") + "/" + tongLo.ToString("N0") + " lô còn hạn > " + _warnDays + " ngày");
+                litTyLeAnToan.Text = tyLe.ToString("0.#", CultureInfo.GetCultureInfo("vi-VN")) + "%";
+                litSubAnToan.Text = HttpUtility.HtmlEncode(loAnToan.ToString("N0") + "/" + tongLo.ToString("N0") + " lô còn hạn > " + _watchDays + " ngày");
             }
 
             const string sqlLowStock = @"
@@ -897,7 +897,7 @@ namespace N6_QLKHO
             {
                 return "<span class=\"badge badge-soft-info px-3 py-2 rounded-pill\"><i class=\"fa-solid fa-eye me-1\"></i>Theo dõi (" + (_warnDays + 1) + "-" + _watchDays + " ngày)</span>";
             }
-            return "<span class=\"badge badge-soft-success px-3 py-2 rounded-pill\"><i class=\"fa-solid fa-shield-check me-1\"></i>An toàn</span>";
+            return "<span class=\"badge badge-soft-success px-3 py-2 rounded-pill\"><i class=\"fa-solid fa-shield-halved me-1\"></i>An toàn</span>";
         }
 
         protected string RenderTonKhaDung(object tonObj)

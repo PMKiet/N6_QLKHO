@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Cài Đặt Hệ Thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CaiDatHeThong.aspx.cs" Inherits="N6_QLKHO.CaiDatHeThong" %>
+﻿<%@ Page Title="Cài đặt hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CaiDatHeThong.aspx.cs" Inherits="N6_QLKHO.CaiDatHeThong" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -37,7 +37,7 @@
                     <i class="fa-solid fa-sliders"></i>
                 </div>
                 <div>
-                    <h1 class="page-title mb-1">Cài Đặt Hệ Thống</h1>
+                    <h1 class="page-title mb-1">Cài đặt hệ thống</h1>
                     <p class="page-subtitle">Thiết lập thông tin đơn vị kho vận, quy tắc đánh mã chứng từ, ngưỡng cảnh báo và thông số vận hành</p>
                 </div>
             </div>

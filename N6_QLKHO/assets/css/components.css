@@ -55,7 +55,7 @@
     background: #FFFFFF;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
-    padding: 20px;
+    padding: 16px;
     box-shadow: var(--shadow-xs);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     height: 100%;
@@ -89,15 +89,15 @@
 }
 
 .stat-label {
-    font-size: 0.76rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    text-transform: uppercase;
+    text-transform: none;
     letter-spacing: 0.4px;
     color: var(--text-secondary);
 }
 
 .stat-sub {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     color: var(--text-secondary);
     margin-top: 8px;
 }
@@ -146,7 +146,7 @@
 }
 
 .entry-toolbar {
-    background: #F9FAFB;
+    background: #f1f6ff;
     border: 1px solid var(--border-color);
     border-left: 3px solid var(--primary-color);
     border-radius: var(--radius-md);
@@ -154,7 +154,7 @@
 }
 
 .quick-price-pill {
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     font-weight: 500;
     padding: 2px 8px;
     border-radius: var(--radius-sm);
@@ -182,13 +182,13 @@
 
 .table-custom th,
 .table-custom thead th {
-    background-color: #F9FAFB;
-    color: var(--text-secondary);
+    background-color: #ebf2fa;
+    color: #364c68;
     font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.74rem;
+    text-transform: none;
+    font-size: 0.82rem;
     letter-spacing: 0.4px;
-    padding: 12px 16px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--border-color);
     white-space: nowrap;
     vertical-align: middle;
@@ -196,7 +196,7 @@
 
 .table-custom td,
 .table-custom tbody td {
-    padding: 12px 16px;
+    padding: 11px 14px;
     color: var(--text-main);
     vertical-align: middle;
     border-bottom: 1px solid var(--border-color);
@@ -447,20 +447,20 @@
 }
 
 .nd-table th {
-    background-color: #F9FAFB;
-    color: var(--text-secondary);
+    background-color: #ebf2fa;
+    color: #364c68;
     font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.74rem;
+    text-transform: none;
+    font-size: 0.82rem;
     letter-spacing: 0.4px;
-    padding: 12px 16px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--border-color);
     text-align: left;
     white-space: nowrap;
 }
 
 .nd-table td {
-    padding: 12px 16px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-main);
     vertical-align: middle;
@@ -811,7 +811,7 @@ input[type="password"]::-ms-clear {
     padding: 4px 10px;
     border-radius: var(--radius-sm);
     display: inline-block;
-    font-size: 0.76rem;
+    font-size: 0.83rem;
 }
 
 .badge-ncc {
@@ -822,7 +822,7 @@ input[type="password"]::-ms-clear {
     padding: 4px 10px;
     border-radius: var(--radius-sm);
     display: inline-block;
-    font-size: 0.76rem;
+    font-size: 0.83rem;
 }
 
 .sku-badge {
@@ -1012,7 +1012,7 @@ input[type="password"]::-ms-clear {
 
 .dash-chart-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0,1fr));
     gap: 14px;
     align-items: end;
     height: 210px;
@@ -1035,7 +1035,7 @@ input[type="password"]::-ms-clear {
     display: flex;
     align-items: flex-end;
     gap: 6px;
-    height: 145px;
+    height: 120px;
     width: 100%;
     justify-content: center;
 }
@@ -1065,7 +1065,7 @@ input[type="password"]::-ms-clear {
 .dash-bar.bar-h94 { height: 94%; }
 
 .dash-bar-label {
-    font-size: 0.76rem;
+    font-size: 0.83rem;
     font-weight: 500;
     color: var(--text-secondary);
 }

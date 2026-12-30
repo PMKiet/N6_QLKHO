@@ -29,7 +29,7 @@ namespace N6_QLKHO
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             string user = txtTenDangNhap.Text.Trim();
-            string pass = txtMatKhau.Text.Trim();
+            string pass = txtMatKhau.Text;
 
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
