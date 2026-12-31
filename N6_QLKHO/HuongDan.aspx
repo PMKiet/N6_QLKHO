@@ -1,25 +1,65 @@
 ﻿<%@ Page Title="Hướng dẫn sử dụng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="HuongDan.aspx.cs" Inherits="N6_QLKHO.HuongDan" %>
 <asp:Content ID="Main" ContentPlaceHolderID="MainContent" runat="server">
-    <header class="page-header"><h1 class="page-title">Hướng dẫn sử dụng</h1></header>
-    <article class="wms-card p-4 guide">
-        <h2 class="mt-0">Nhân viên kho</h2>
-        <ol>
-            <li>Tra cứu mặt hàng trên <a href="TonKho.aspx">Tồn kho</a>. Đọc từng lô theo hạn. Số khả dụng chỉ gồm hàng có hạn từ hôm nay trở đi.</li>
-            <li>Mở <a href="PhieuNhap.aspx">Phiếu nhập</a>, chọn nhà cung cấp, hàng, số lượng, đơn giá và hạn lô. Nhấn <b>+ Thêm dòng</b> cho từng mặt hàng. Xem trước, đối chiếu tổng tiền rồi nhấn <b>Xác nhận lập phiếu nhập</b>. Xem trước chưa tăng tồn.</li>
-            <li>Ở <a href="DonDatHang.aspx">Đơn đặt hàng</a>, thêm đơn, chọn khách và hàng, nhập số lượng và đơn giá, nhấn <b>Lưu đơn</b>. Kiểm tra chi tiết trước khi xuất.</li>
-            <li>Mở <a href="PhieuXuat.aspx">Phiếu xuất</a>. Chọn đơn hoặc xuất trực tiếp, thêm từng dòng, xem trước rồi nhấn <b>Xác nhận lập phiếu xuất</b>. Kho trừ lô còn hạn gần nhất trước. Nếu thiếu hàng, kiểm tra lại số khả dụng và giảm số lượng.</li>
-            <li>Tra cứu mã phiếu trong <a href="LichSuKho.aspx">Lịch sử</a> trước khi gửi lại nếu mạng bị ngắt. Nếu trùng mã, kiểm tra phiếu cũ rồi dùng mã mới cho giao dịch khác. Dùng biểu tượng in để xem chứng từ.</li>
-            <li>Xem <a href="CanhBao.aspx">Cảnh báo</a> để lọc lô sắp hết hạn hoặc hàng tồn thấp. Trên trang Tồn kho, lọc trước khi chọn xuất Excel.</li>
-            <li>Chọn <a href="DoiMatKhau.aspx">Đổi mật khẩu</a> để tự thay mật khẩu. Khi rời máy, mở menu tài khoản ở góc trên và chọn <b>Đăng xuất</b>.</li>
-        </ol>
+    <header class="page-header">
+        <h1 class="page-title">Hướng dẫn sử dụng</h1>
+        <p class="page-subtitle">Chọn tên chức năng để mở trực tiếp màn hình thao tác.</p>
+    </header>
+    <article class="guide">
+        <h2>Nghiệp vụ kho</h2>
+        <div class="guide-grid">
+            <section>
+                <h3><i class="fa-solid fa-file-import"></i><a href="PhieuNhap.aspx">Lập phiếu nhập</a></h3>
+                <ol>
+                    <li>Chọn nhà cung cấp, mặt hàng và ngày nhập.</li>
+                    <li>Nhập số lượng, đơn giá và hạn lô. Nhấn <b>+ Thêm dòng</b> cho từng mặt hàng.</li>
+                    <li>Chọn <b>Xem trước phiếu nhập</b>, kiểm tra tổng tiền rồi xác nhận. Tồn kho chỉ tăng sau bước này.</li>
+                </ol>
+            </section>
+            <section>
+                <h3><i class="fa-solid fa-file-export"></i><a href="PhieuXuat.aspx">Lập phiếu xuất</a></h3>
+                <ol>
+                    <li>Chọn đơn đặt hàng hoặc xuất trực tiếp.</li>
+                    <li>Kiểm tra lượng khả dụng, thêm từng dòng rồi chọn <b>Xem trước phiếu xuất</b>.</li>
+                    <li>Xác nhận để trừ lô còn hạn gần nhất trước. Nếu thiếu hàng, giảm số lượng hoặc kiểm tra lại tồn.</li>
+                </ol>
+            </section>
+            <section>
+                <h3><i class="fa-solid fa-cart-shopping"></i><a href="DonDatHang.aspx">Đơn đặt hàng</a></h3>
+                <p>Chọn <b>Thêm đơn đặt hàng</b>, nhập thông tin khách và chọn hàng. Đối chiếu số lượng, đơn giá và tổng tiền trước khi chọn <b>Lưu đơn</b>.</p>
+                <p>Mở <b>Chi tiết</b> để kiểm tra đơn trước khi lập phiếu xuất.</p>
+            </section>
+            <section>
+                <h3><i class="fa-solid fa-boxes-stacked"></i><a href="TonKho.aspx">Tồn kho theo lô</a></h3>
+                <p>Tìm mã hàng và lọc theo hạn trước khi xuất Excel. Số khả dụng tính cả lô hết hạn hôm nay.</p>
+                <p>Mở <a href="CanhBao.aspx">Cảnh báo</a> để tra lô gần hết hạn và các mặt hàng dưới mức tối thiểu.</p>
+            </section>
+            <section>
+                <h3><i class="fa-solid fa-clock-rotate-left"></i><a href="LichSuKho.aspx">Lịch sử giao dịch</a></h3>
+                <p>Chọn nhập hoặc xuất, tra mã phiếu rồi mở chi tiết để in chứng từ.</p>
+                <p>Nếu trùng mã hoặc mất kết nối khi lưu, kiểm tra phiếu đã lập trước khi gửi lại.</p>
+            </section>
+            <section>
+                <h3><i class="fa-solid fa-key"></i><a href="DoiMatKhau.aspx">Tài khoản cá nhân</a></h3>
+                <p>Nhập mật khẩu hiện tại và xác nhận mật khẩu mới. Nếu quên mật khẩu, liên hệ quản lý để đặt lại.</p>
+                <p>Khi rời máy, mở menu tài khoản ở góc trên bên phải và chọn <b>Đăng xuất</b>.</p>
+            </section>
+        </div>
         <asp:Panel ID="AdminGuide" runat="server" Visible="false">
-            <h2>Quản lý</h2>
-            <ul>
-                <li>Tạo <a href="LoaiHangHoa.aspx">loại hàng</a> trước khi thêm <a href="HangHoa.aspx">hàng hóa</a>. Tạo <a href="NhaCungCap.aspx">nhà cung cấp</a> trước khi nhập. Giữ hồ sơ nếu đã có chứng từ liên quan.</li>
-                <li>Trong <a href="QuanLyTaiKhoan.aspx">Quản lý tài khoản</a>, chọn vai trò khi thêm. Dùng nút chìa khóa để nhập mật khẩu mới và lưu thay đổi. Mở khóa là thao tác riêng.</li>
-                <li>Trong Lịch sử, chọn đúng tab và mã phiếu trước khi hủy. Không hủy phiếu nhập nếu lô đã xuất quá số còn lại. Phiếu xuất thiếu phân bổ lô cần được đối chiếu trước khi xử lý.</li>
-                <li>Mở <a href="CaiDatHeThong.aspx">Cài đặt</a> để chỉnh ngưỡng và tùy chọn tự cập nhật đơn. Mở <a href="SaoLuu.aspx">Sao lưu và phục hồi</a> để gửi yêu cầu cho người vận hành.</li>
-            </ul>
+            <h2>Dành cho quản lý</h2>
+            <div class="guide-grid">
+                <section>
+                    <h3>Thiết lập danh mục</h3>
+                    <p>Tạo <a href="LoaiHangHoa.aspx">loại hàng</a> trước khi thêm <a href="HangHoa.aspx">hàng hóa</a>. Khai báo <a href="NhaCungCap.aspx">nhà cung cấp</a> trước khi nhập. Giữ lại hồ sơ đã có chứng từ liên quan.</p>
+                </section>
+                <section>
+                    <h3>Kiểm soát chứng từ</h3>
+                    <p>Trong <a href="LichSuKho.aspx">Lịch sử</a>, kiểm tra mã trước khi hủy. Lô nhập phải còn đủ số lượng. Phiếu xuất thiếu phân bổ lô cần được đối chiếu trước khi xử lý.</p>
+                </section>
+                <section>
+                    <h3>Quản trị hệ thống</h3>
+                    <p>Chọn vai trò khi tạo <a href="QuanLyTaiKhoan.aspx">tài khoản</a>. Nút chìa khóa đặt lại mật khẩu, mở khóa là thao tác riêng. Điều chỉnh ngưỡng và tự cập nhật đơn ở <a href="CaiDatHeThong.aspx">Cài đặt</a>. Gửi <a href="SaoLuu.aspx">yêu cầu sao lưu</a> cho người vận hành.</p>
+                </section>
+            </div>
         </asp:Panel>
     </article>
 </asp:Content>

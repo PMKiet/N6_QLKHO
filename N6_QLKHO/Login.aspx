@@ -38,16 +38,13 @@
                         </div>
                         <div>
                             <h5 class="mb-0 fw-bold text-dark">N6 WMS</h5>
-                            <small class="text-muted">HỆ THỐNG QUẢN LÝ KHO HÀNG</small>
+                            <small class="text-muted">QUẢN LÝ KHO VẬT TƯ</small>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-3 py-2 rounded-pill mb-2">
-                            <i class="fa-solid fa-shield-halved me-1"></i> Cổng xác thực nội bộ
-                        </span>
-                        <h3 class="fw-bold text-dark mb-1 form-panel-title">Đăng nhập</h3>
-                        <p class="text-secondary small mb-0">Sử dụng tài khoản do quản lý cấp.</p>
+                            <h3 class="fw-bold text-dark mb-1 form-panel-title">Đăng nhập</h3>
+                        <p class="text-secondary small mb-0">Nhập tên đăng nhập và mật khẩu do quản lý cấp.</p>
                     </div>
 
                     <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false"></asp:Label>

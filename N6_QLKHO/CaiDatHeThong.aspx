@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="wms-shell">
+    <div class="wms-shell screen-CaiDatHeThong">
 
         <!-- Thông báo trạng thái -->
         <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false" Visible="false" />
@@ -17,12 +17,12 @@
             </div>
             <h4 class="fw-bold text-danger mb-2">Bạn không có quyền truy cập chức năng này.</h4>
             <p class="text-secondary mb-4">
-                Chức năng <strong>Cài Đặt Hệ Thống</strong> chỉ dành riêng cho tài khoản <strong>Quản trị viên (ADMIN)</strong>.
+                Chỉ quản trị viên được thay đổi cài đặt hệ thống.
             </p>
             <div>
-                <a href="Dashboard.aspx" class="btn btn-primary btn-icon fw-semibold px-4 py-2 shadow-sm">
+                <a href="Dashboard.aspx" class="btn btn-primary btn-icon fw-semibold px-4 py-2">
                     <i class="fa-solid fa-house"></i>
-                    <span>Quay về Trang chủ (Dashboard)</span>
+                    <span>Về trang tổng quan</span>
                 </a>
             </div>
         </asp:Panel>
@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <h1 class="page-title mb-1">Cài đặt hệ thống</h1>
-                    <p class="page-subtitle">Thiết lập thông tin đơn vị kho vận, quy tắc đánh mã chứng từ, ngưỡng cảnh báo và thông số vận hành</p>
+                    <p class="page-subtitle">Thiết lập thông tin kho, quy tắc chứng từ và ngưỡng cảnh báo.</p>
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -46,7 +46,7 @@
                     <i class="fa-solid fa-users-gear"></i>
                     <span>Quản lý tài khoản</span>
                 </a>
-                <asp:Button ID="btnLuuCauHinh" runat="server" Text="Lưu cấu hình" CssClass="btn btn-primary btn-icon fw-semibold px-3 py-2 shadow-sm" OnClick="btnLuuCauHinh_Click" />
+                <asp:Button ID="btnLuuCauHinh" runat="server" Text="Lưu cấu hình" CssClass="btn btn-primary btn-icon fw-semibold px-3 py-2" OnClick="btnLuuCauHinh_Click" />
             </div>
         </div>
 
@@ -59,14 +59,14 @@
                     <div class="wms-card-header">
                         <h2 class="section-title">
                             <i class="fa-solid fa-building-shield"></i>
-                            <span>Thông Tin Đơn Vị &amp; Kho Hàng</span>
+                            <span>Thông tin đơn vị và kho hàng</span>
                         </h2>
                         <span class="badge badge-soft-primary px-3 py-1 rounded-pill">Hiển thị trên phiếu in</span>
                     </div>
                     <div class="p-4">
                         <div class="row g-3">
                             <div class="col-12 col-md-8">
-                                <label for="<%= txtTenDonVi.ClientID %>" class="form-label-wms">Tên hệ thống / Đơn vị chủ quản</label>
+                                <label for="<%= txtTenDonVi.ClientID %>" class="form-label-wms">Tên hệ thống hoặc đơn vị chủ quản</label>
                                 <asp:TextBox ID="txtTenDonVi" runat="server" CssClass="form-control" MaxLength="200" />
                             </div>
                             <div class="col-12 col-md-4">
@@ -82,7 +82,7 @@
                                 <asp:TextBox ID="txtHotline" runat="server" CssClass="form-control" MaxLength="50" />
                             </div>
                             <div class="col-12">
-                                <label for="<%= txtDiaChiKho.ClientID %>" class="form-label-wms">Địa chỉ kho lưu trữ</label>
+                                <label for="<%= txtDiaChiKho.ClientID %>" class="form-label-wms">Địa chỉ kho</label>
                                 <asp:TextBox ID="txtDiaChiKho" runat="server" CssClass="form-control" MaxLength="300" />
                             </div>
                         </div>
@@ -94,28 +94,27 @@
                     <div class="wms-card-header">
                         <h2 class="section-title">
                             <i class="fa-solid fa-gears"></i>
-                            <span>Quy Tắc Chứng Từ &amp; Ngưỡng Cảnh Báo</span>
+                            <span>Quy tắc chứng từ và ngưỡng cảnh báo</span>
                         </h2>
-                        <span class="badge badge-soft-info px-3 py-1 rounded-pill">Chuẩn nghiệp vụ WMS</span>
                     </div>
                     <div class="p-4">
                         <div class="row g-3">
                             <div class="col-6 col-md-4">
-                                <label for="<%= txtPrefixPN.ClientID %>" class="form-label-wms">Tiền tố Phiếu Nhập</label>
+                                <label for="<%= txtPrefixPN.ClientID %>" class="form-label-wms">Tiền tố phiếu nhập</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
                                     <asp:TextBox ID="txtPrefixPN" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
                                 </div>
                             </div>
                             <div class="col-6 col-md-4">
-                                <label for="<%= txtPrefixPX.ClientID %>" class="form-label-wms">Tiền tố Phiếu Xuất</label>
+                                <label for="<%= txtPrefixPX.ClientID %>" class="form-label-wms">Tiền tố phiếu xuất</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
                                     <asp:TextBox ID="txtPrefixPX" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
                                 </div>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label for="<%= txtPrefixDH.ClientID %>" class="form-label-wms">Tiền tố Đơn Hàng</label>
+                                <label for="<%= txtPrefixDH.ClientID %>" class="form-label-wms">Tiền tố đơn hàng</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Mã</span>
                                     <asp:TextBox ID="txtPrefixDH" runat="server" CssClass="form-control fw-semibold" MaxLength="15" />
@@ -142,19 +141,19 @@
                                     <div class="form-check form-switch">
                                         <asp:CheckBox ID="chkChongAmKho" runat="server" />
                                         <label class="form-check-label fw-semibold text-dark" for="<%= chkChongAmKho.ClientID %>">
-                                            Chặn xuất kho vượt quá tồn thực tế (Chống âm kho tự động)
+                                            Chặn xuất vượt số lượng tồn kho
                                         </label>
                                     </div>
                                     <div class="form-check form-switch">
                                         <asp:CheckBox ID="chkAutoUpdateOrder" runat="server" />
                                         <label class="form-check-label fw-semibold text-dark" for="<%= chkAutoUpdateOrder.ClientID %>">
-                                            Tự động chuyển trạng thái Đơn Đặt Hàng sang "Đã xuất kho" khi lập Phiếu Xuất
+                                            Chuyển đơn đặt hàng sang “Đã xuất kho” khi lập phiếu xuất
                                         </label>
                                     </div>
                                     <div class="form-check form-switch">
                                         <asp:CheckBox ID="chkPrintA4" runat="server" />
                                         <label class="form-check-label fw-semibold text-dark" for="<%= chkPrintA4.ClientID %>">
-                                            Định dạng in chứng từ khổ A4 chuẩn Mẫu 01-VT / 02-VT và hỗ trợ xuất Excel / Word
+                                            In phiếu nhập và phiếu xuất trên giấy A4 (mẫu 01-VT và 02-VT)
                                         </label>
                                     </div>
                                 </div>
@@ -165,43 +164,27 @@
 
             </div>
 
-            <!-- CỘT PHẢI: THÔNG TIN PHIÊN BẢN & TRẠNG THÁI HỆ THỐNG -->
+            <!-- CỘT PHẢI: THÔNG TIN HỆ THỐNG -->
             <div class="col-12 col-xl-5">
 
-                <!-- Card 3: Thông tin phiên bản & môi trường -->
                 <div class="wms-card">
                     <div class="wms-card-header">
                         <h2 class="section-title">
                             <i class="fa-solid fa-server"></i>
-                            <span>Thông Tin Phiên Bản &amp; Cơ Sở Dữ Liệu</span>
+                            <span>Thông tin hệ thống</span>
                         </h2>
-                        <span class="badge badge-soft-success px-3 py-1 rounded-pill">
-                            <i class="fa-solid fa-circle-check me-1"></i>Đang hoạt động
-                        </span>
                     </div>
-                    <div class="p-4">
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                                <span class="text-secondary small fw-semibold text-uppercase">Tên phân hệ</span>
-                                <span class="fw-bold text-dark">N6_QLKHO Enterprise WMS</span>
-                            </li>
-                            <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                                <span class="text-secondary small fw-semibold text-uppercase">Phiên bản giao diện</span>
-                                <span class="badge badge-soft-primary px-3 py-1">v2.4 PRO (Bootstrap 5.3.8)</span>
-                            </li>
-                            <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                                <span class="text-secondary small fw-semibold text-uppercase">Nền tảng máy chủ</span>
-                                <span class="fw-semibold text-dark">ASP.NET WebForms (.NET 4.7.2)</span>
-                            </li>
-                            <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                                <span class="text-secondary small fw-semibold text-uppercase">Cơ sở dữ liệu</span>
-                                <span class="sku-badge">SQL Server (N6_QLKHOVATTU)</span>
-                            </li>
-                            <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                                <span class="text-secondary small fw-semibold text-uppercase">Cơ chế bảo mật mật khẩu</span>
-                                <span class="fw-semibold text-success"><i class="fa-solid fa-lock me-1"></i>Mã hóa MD5 + Ràng buộc Admin</span>
-                            </li>
-                        </ul>
+                    <div class="px-4 py-2">
+                        <dl class="system-facts mb-0">
+                            <div><dt>Nền tảng</dt><dd>ASP.NET Web Forms</dd></div>
+                            <div><dt>Hệ quản trị dữ liệu</dt><dd>SQL Server</dd></div>
+                            <div><dt>Cơ sở dữ liệu</dt><dd id="databaseName"><%: DatabaseDisplayName %></dd></div>
+                            <div><dt>Mật khẩu mới</dt><dd>PBKDF2-HMAC-SHA256</dd></div>
+                        </dl>
+                        <p class="text-secondary small border-top pt-3 mb-2">
+                            Mỗi mật khẩu mới được băm với một giá trị ngẫu nhiên riêng.
+                            Hệ thống vẫn xác thực được mật khẩu cũ khi đăng nhập.
+                        </p>
                     </div>
                 </div>
 
@@ -210,7 +193,7 @@
                     <div class="wms-card-header">
                         <h2 class="section-title">
                             <i class="fa-solid fa-bolt"></i>
-                            <span>Lối Tắt Quản Trị Hệ Thống</span>
+                            <span>Quản trị kho</span>
                         </h2>
                     </div>
                     <div class="p-4">
@@ -219,8 +202,8 @@
                                 <span class="d-flex align-items-center gap-3">
                                     <span class="badge badge-soft-primary p-2 rounded-3"><i class="fa-solid fa-users-gear fs-6"></i></span>
                                     <span>
-                                        <span class="d-block fw-bold text-dark">Quản Lý Tài Khoản &amp; Phân Quyền</span>
-                                        <small class="text-muted">Thêm mới nhân sự, cấp quyền Quản lý / Nhân viên</small>
+                                        <span class="d-block fw-bold text-dark">Tài khoản và phân quyền</span>
+                                        <small class="text-muted">Tạo tài khoản và chọn vai trò cho từng nhân viên.</small>
                                     </span>
                                 </span>
                                 <i class="fa-solid fa-chevron-right text-muted"></i>
@@ -230,8 +213,8 @@
                                 <span class="d-flex align-items-center gap-3">
                                     <span class="badge badge-soft-info p-2 rounded-3"><i class="fa-solid fa-file-export fs-6"></i></span>
                                     <span>
-                                        <span class="d-block fw-bold text-dark">Trích Xuất Báo Cáo Giao Dịch Kho</span>
-                                        <small class="text-muted">Xuất danh sách phiếu nhập / xuất ra Excel, Word, PDF</small>
+                                        <span class="d-block fw-bold text-dark">Lịch sử giao dịch kho</span>
+                                        <small class="text-muted">Xuất danh sách phiếu nhập, phiếu xuất sang Excel hoặc Word.</small>
                                     </span>
                                 </span>
                                 <i class="fa-solid fa-chevron-right text-muted"></i>
@@ -241,8 +224,8 @@
                                 <span class="d-flex align-items-center gap-3">
                                     <span class="badge badge-soft-warning p-2 rounded-3"><i class="fa-solid fa-triangle-exclamation fs-6"></i></span>
                                     <span>
-                                        <span class="d-block fw-bold text-dark">Kiểm Tra Cảnh Báo Hạn Dùng</span>
-                                        <small class="text-muted">Rà soát các lô hàng sắp hết hạn sử dụng trong kho</small>
+                                        <span class="d-block fw-bold text-dark">Cảnh báo hạn sử dụng</span>
+                                        <small class="text-muted">Kiểm tra các lô sắp hết hạn và mặt hàng tồn thấp.</small>
                                     </span>
                                 </span>
                                 <i class="fa-solid fa-chevron-right text-muted"></i>

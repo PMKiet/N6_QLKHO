@@ -362,3 +362,20 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /N6_QLKHO_Backup/
+
+# N6 - Local deployment, archives and runtime data
+*.zip
+*.rar
+*.7z
+*.bak
+*.trn
+*.pubxml.user
+.env
+.env.*
+!.env.example
+/TrienKhai/Web*/
+/TrienKhai/Data/
+/N6_QLKHO/App_Data/N6Ops/
+/KiemTra/
+/KetQua_N6*/
+/AnhNghiemThu/

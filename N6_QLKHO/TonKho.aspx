@@ -4,7 +4,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="wms-shell">
+    <div class="wms-shell screen-TonKho">
 
         <!-- THANH TIÊU ĐỀ TRANG & NÚT ĐIỀU HƯỚNG NHANH -->
         <div class="wms-topbar d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -15,23 +15,22 @@
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h1 class="page-title mb-0">Quản lý tồn kho theo lô</h1>
-                        <span class="badge badge-soft-primary">Kiểm soát FEFO</span>
                     </div>
-                    <p class="page-subtitle mt-1">Theo dõi số lượng tồn khả dụng theo từng lô hạn sử dụng, tự động ưu tiên xuất lô hết hạn trước (FEFO).</p>
+                    <p class="page-subtitle mt-1">Tra cứu số lượng, hạn sử dụng và giá trị từng lô.</p>
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <a href="LichSuKho.aspx" class="btn btn-outline-secondary btn-icon px-3 py-2 fw-semibold">
                     <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span>Lịch Sử Kho</span>
+                    <span>Lịch sử kho</span>
                 </a>
                 <a href="PhieuXuat.aspx" class="btn btn-outline-primary btn-icon px-3 py-2 fw-semibold">
                     <i class="fa-solid fa-file-arrow-up"></i>
-                    <span>Lập Phiếu Xuất</span>
+                    <span>Lập phiếu xuất</span>
                 </a>
-                <a href="PhieuNhap.aspx" class="btn btn-primary btn-icon px-4 py-2 fw-semibold shadow-sm">
+                <a href="PhieuNhap.aspx" class="btn btn-primary btn-icon px-4 py-2 fw-semibold">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>Lập Phiếu Nhập Lô Mới</span>
+                    <span>Lập phiếu nhập lô mới</span>
                 </a>
             </div>
         </div>
@@ -40,12 +39,12 @@
         <asp:Label ID="lblThongBao" runat="server" CssClass="d-block mb-3" EnableViewState="false"></asp:Label>
 
         <!-- 4 THẺ KPI TỔNG QUAN TỒN KHO (DỮ LIỆU TRỰC TIẾP TỪ SQL SERVER) -->
-        <div class="row g-3 mb-4">
+        <div class="row g-3 mb-3 metrics">
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="stat-card stat-primary">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Tổng Số Lô Tồn Đang Có</div>
+                            <div class="stat-label">Số lô trong kho</div>
                             <div class="stat-value"><asp:Literal ID="litTongLoTon" runat="server" Text="0" /></div>
                         </div>
                         <div class="stat-icon">
@@ -61,7 +60,7 @@
                 <div class="stat-card stat-success">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Tổng Tồn Khả Dụng</div>
+                            <div class="stat-label">Tổng tồn khả dụng</div>
                             <div class="stat-value text-success"><asp:Literal ID="litTongTonKhaDung" runat="server" Text="0" /></div>
                         </div>
                         <div class="stat-icon">
@@ -77,7 +76,7 @@
                 <div class="stat-card stat-warning">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Lô Sắp Hết Hạn (&le; <asp:Literal ID="litNguongHanDung" runat="server" Text="30" /> Ngày)</div>
+                            <div class="stat-label">Lô sắp hết hạn (&le; <asp:Literal ID="litNguongHanDung" runat="server" Text="30" /> ngày)</div>
                             <div class="stat-value text-warning"><asp:Literal ID="litLoSapHetHan" runat="server" Text="0" /></div>
                         </div>
                         <div class="stat-icon">
@@ -95,7 +94,7 @@
                 <div class="stat-card stat-danger">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="stat-label">Lô Đã Hết Hạn</div>
+                            <div class="stat-label">Lô đã hết hạn</div>
                             <div class="stat-value text-danger"><asp:Literal ID="litLoDaHetHan" runat="server" Text="0" /></div>
                         </div>
                         <div class="stat-icon">
@@ -111,14 +110,7 @@
 
         <!-- KHUNG BỘ LỌC & TÌM KIẾM LÔ TỒN KHO -->
         <asp:Panel ID="pnlBoLoc" runat="server" DefaultButton="btnSearch" CssClass="wms-card filter-card">
-            <div class="wms-card-header">
-                <h5 class="section-title">
-                    <i class="fa-solid fa-filter"></i>
-                    <span>Bộ Lọc Tra Cứu Lô Hàng Tồn Kho</span>
-                </h5>
-                <span class="text-muted small">Tra cứu nhanh theo mã SKU, tên vật tư, loại hàng hoặc tình trạng hạn dùng</span>
-            </div>
-            <div class="card-body p-4">
+            <div class="query-panel" role="search" aria-label="Bộ lọc tra cứu">
                 <div class="row g-3 align-items-end">
                     <div class="col-12 col-md-5">
                         <label class="form-label-wms">Tìm kiếm mặt hàng / mã SKU</label>
@@ -139,7 +131,7 @@
                         </asp:DropDownList>
                     </div>
                     <div class="col-12 col-md-3 d-flex align-items-end gap-2">
-                        <asp:Button ID="btnSearch" runat="server" Text="Lọc dữ liệu" CssClass="btn btn-primary w-100 py-2 fw-semibold shadow-sm" OnClick="btnSearch_Click" />
+                        <asp:Button ID="btnSearch" runat="server" Text="Lọc dữ liệu" CssClass="btn btn-primary flex-fill py-2 fw-semibold" OnClick="btnSearch_Click" />
                         <asp:Button ID="btnReset" runat="server" Text="Làm mới" CssClass="btn btn-outline-secondary py-2 px-3 fw-semibold" OnClick="btnReset_Click" CausesValidation="false" ToolTip="Đặt lại bộ lọc" />
                     </div>
                 </div>
@@ -151,7 +143,7 @@
             <div class="wms-card-header">
                 <h5 class="section-title">
                     <i class="fa-solid fa-boxes-packing"></i>
-                    <span>Bảng Chi Tiết Lô Tồn Kho Hiện Hành</span>
+                    <span>Bảng chi tiết lô tồn kho hiện hành</span>
                 </h5>
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="badge badge-soft-primary">
@@ -160,7 +152,7 @@
                     <span class="badge badge-soft-success">
                         <i class="fa-solid fa-circle-dot me-1"></i>Ưu tiên FEFO
                     </span>
-                    <asp:LinkButton ID="btnXuatExcel" runat="server" CssClass="btn btn-outline-success btn-sm fw-semibold bg-white px-3 py-2 shadow-xs" OnClick="btnXuatExcel_Click" CausesValidation="false" ToolTip="Xuất danh sách tồn kho theo bộ lọc hiện tại ra file Excel">
+                    <asp:LinkButton ID="btnXuatExcel" runat="server" CssClass="btn btn-outline-success btn-sm fw-semibold bg-white px-3 py-2" OnClick="btnXuatExcel_Click" CausesValidation="false" ToolTip="Xuất danh sách tồn kho theo bộ lọc hiện tại sang Excel">
                         <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
                     </asp:LinkButton>
                 </div>
@@ -181,17 +173,17 @@
                                     <span class="text-muted fw-semibold tabular-nums"><%#: Eval("STT") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Mã Hàng" ItemStyle-Width="110px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
+                            <asp:TemplateField HeaderText="Mã hàng" ItemStyle-Width="110px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
                                     <span class="sku-badge"><%#: Eval("MaHangHoa") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Tên Hàng Hóa">
+                            <asp:TemplateField HeaderText="Tên hàng hóa">
                                 <ItemTemplate>
                                     <span class="fw-semibold text-dark"><%#: Eval("TenHangHoa") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Loại Hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
+                            <asp:TemplateField HeaderText="Loại hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                 <ItemTemplate>
                                     <span class="badge badge-category"><%#: Eval("TenLoai") %></span>
                                 </ItemTemplate>
@@ -201,38 +193,38 @@
                                     <%#: Eval("DonViTinh") %>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Hạn Sử Dụng Lô" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
+                            <asp:TemplateField HeaderText="Hạn sử dụng lô" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
                                 <ItemTemplate>
                                     <span class="badge badge-soft-secondary tabular-nums">
                                         <i class="fa-regular fa-calendar-days me-1"></i><%#: Eval("HanSuDung", "{0:dd/MM/yyyy}") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Số Ngày Còn Lại" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
+                            <asp:TemplateField HeaderText="Số ngày còn lại" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
                                 <ItemTemplate>
                                     <%# FormatSoNgayConLai(Eval("SoNgayConLai"), Eval("SoLuongTon")) %>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Số Lượng Tồn" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums">
+                            <asp:TemplateField HeaderText="Số lượng tồn" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums">
                                 <ItemTemplate>
                                     <span class='fw-bold tabular-nums <%# Convert.ToInt32(Eval("SoLuongTon")) <= 0 ? "text-muted" : "text-dark" %>'>
                                         <%#: Eval("SoLuongTon", "{0:N0}") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Giá Trị Tồn" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums">
+                            <asp:TemplateField HeaderText="Giá trị tồn" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums">
                                 <ItemTemplate>
                                     <span class='fw-bold tabular-nums <%# Convert.ToInt32(Eval("SoLuongTon")) <= 0 ? "text-muted" : "text-success" %>'>
                                         <%#: Eval("GiaTriTon", "{0:N0}") %> VND
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Trạng Thái Lô" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
+                            <asp:TemplateField HeaderText="Trạng thái lô" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
                                 <ItemTemplate>
                                     <%# RenderTrangThaiBadge(Eval("SoLuongTon"), Eval("SoNgayConLai")) %>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Thao Tác Nhanh" ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
+                            <asp:TemplateField HeaderText="Thao tác nhanh" ItemStyle-Width="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
                                 <ItemTemplate>
                                     <div class="row-actions">
                                         <%# RenderThaoTacNhanh(Eval("MaHangHoa"), Eval("SoLuongTon"), Eval("SoNgayConLai")) %>
@@ -247,10 +239,10 @@
                                 </div>
                                 <div class="fw-semibold text-dark mb-1">Không tìm thấy lô tồn kho phù hợp</div>
                                 <p class="small text-muted mb-3">
-                                    Chưa có dữ liệu tồn kho khớp với bộ lọc hiện tại. Số lượng tồn theo lô được cộng tự động khi lập <strong>Phiếu Nhập Kho</strong> và trừ theo nguyên tắc FEFO khi lập <strong>Phiếu Xuất Kho</strong>.
+                                    Chưa có dữ liệu tồn kho khớp với bộ lọc hiện tại. Số lượng tồn theo lô được cộng tự động khi lập <strong>Phiếu nhập kho</strong> và trừ theo nguyên tắc FEFO khi lập <strong>Phiếu xuất kho</strong>.
                                 </p>
                                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                                    <a href="PhieuNhap.aspx" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm">
+                                    <a href="PhieuNhap.aspx" class="btn btn-primary btn-sm px-3 fw-semibold">
                                         <i class="fa-solid fa-plus me-1"></i> Nhập lô hàng mới
                                     </a>
                                     <a href="HangHoa.aspx" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">

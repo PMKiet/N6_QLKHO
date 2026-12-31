@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="wms-shell">
+    <div class="wms-shell screen-DonDatHang">
 
         <!-- Khung chứa thông báo (toast) - cố định góc phải trên, JS sẽ thêm thông báo vào đây -->
         <div id="khungThongBao" class="toast-container position-fixed top-0 end-0 p-3 toast-container-wms"></div>
@@ -16,11 +16,11 @@
                 </div>
                 <div>
                     <h1 class="page-title mb-1">Quản lý đơn đặt hàng</h1>
-                    <p class="page-subtitle">Tra cứu, xem chi tiết, thêm mới và cập nhật đơn đặt hàng của khách hàng</p>
+                    <p class="page-subtitle">Theo dõi đơn theo khách hàng, ngày đặt và trạng thái.</p>
                 </div>
             </div>
             <div>
-                <button type="button" class="btn btn-primary btn-icon fw-semibold px-3 py-2 shadow-sm" id="btnThemDon" data-bs-toggle="modal" data-bs-target="#modalDonDatHang" onclick="moModalThem()">
+                <button type="button" class="btn btn-primary btn-icon fw-semibold px-3 py-2" id="btnThemDon" data-bs-toggle="modal" data-bs-target="#modalDonDatHang" onclick="moModalThem()">
                     <i class="fa-solid fa-plus"></i>
                     <span>Thêm đơn đặt hàng</span>
                 </button>
@@ -29,20 +29,13 @@
 
         <!-- Bộ lọc tra cứu theo mã / ngày -->
         <div class="wms-card">
-            <div class="wms-card-header">
-                <h2 class="section-title">
-                    <i class="fa-solid fa-filter"></i>
-                    <span>Bộ Lọc &amp; Tra Cứu Đơn Hàng</span>
-                </h2>
-                <span class="text-muted small">Tìm theo mã đơn, khách hàng, ngày đặt hoặc trạng thái</span>
-            </div>
-            <div class="p-4">
+            <div class="query-panel" role="search" aria-label="Bộ lọc tra cứu">
                 <div class="row g-3 align-items-end">
                     <div class="col-12 col-md-6 col-xl-3">
                         <label for="txtMaDon" class="form-label-wms">Mã đơn hoặc tên khách hàng</label>
                         <div class="search-box">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                            <asp:TextBox ID="txtMaDon" runat="server" CssClass="form-control" placeholder="Ví dụ: DH01, Nguyễn Văn A..." autocomplete="off" aria-label="Mã đơn hoặc tên khách hàng"></asp:TextBox>
+                            <asp:TextBox ID="txtMaDon" runat="server" CssClass="form-control" placeholder="Nhập mã đơn hoặc tên khách" autocomplete="off" aria-label="Mã đơn hoặc tên khách hàng"></asp:TextBox>
                         </div>
                     </div>
                     <div class="col-6 col-md-3 col-xl-2">
@@ -74,26 +67,24 @@
             <div class="wms-card-header">
                 <h2 class="section-title">
                     <i class="fa-solid fa-rectangle-list"></i>
-                    <span>Danh Sách Đơn Đặt Hàng</span>
+                    <span>Danh sách đơn đặt hàng</span>
                 </h2>
-                <span class="badge badge-soft-primary px-3 py-2 rounded-pill">
-                    <i class="fa-solid fa-layer-group me-1"></i>Dữ liệu đơn hàng
-                </span>
+
             </div>
 
             <div class="table-responsive">
                 <asp:ListView ID="lvDonHang" runat="server" OnItemCommand="lvDonHang_ItemCommand" OnPagePropertiesChanging="lvDonHang_PagePropertiesChanging" DataKeyNames="MaDonHang">
                     <LayoutTemplate>
-                        <table class="table table-custom align-middle mb-0">
+                        <table class="table table-custom order-table align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="col-nowrap">Mã Đơn</th>
-                                    <th scope="col" class="col-nowrap">Ngày Đặt</th>
-                                    <th scope="col">Khách Hàng</th>
-                                    <th scope="col" class="col-nowrap">Số Điện Thoại</th>
-                                    <th scope="col" class="text-end col-nowrap">Tổng Tiền</th>
-                                    <th scope="col" class="text-center col-nowrap">Trạng Thái</th>
-                                    <th scope="col" class="text-center col-nowrap">Thao Tác</th>
+                                    <th scope="col" class="col-nowrap">Mã đơn</th>
+                                    <th scope="col" class="col-nowrap">Ngày đặt</th>
+                                    <th scope="col">Khách hàng</th>
+                                    <th scope="col" class="col-nowrap">Số điện thoại</th>
+                                    <th scope="col" class="text-end col-nowrap">Tổng tiền</th>
+                                    <th scope="col" class="text-center col-nowrap">Trạng thái</th>
+                                    <th scope="col" class="text-center col-nowrap">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -115,12 +106,12 @@
                             </td>
                             <td class="text-end fw-bold text-primary col-nowrap tabular-nums"><%#: FormatTien(Eval("TongTien")) %></td>
                             <td class="text-center col-nowrap">
-                                <span class="badge rounded-pill px-3 py-2 <%# LopTrangThai(Eval("TrangThai")) %>"><%#: Eval("TrangThai") %></span>
+                                <span class="badge order-status px-3 py-2 <%# LopTrangThai(Eval("TrangThai")) %>"><%#: Eval("TrangThai") %></span>
                             </td>
                             <td class="text-center col-nowrap">
                                 <div class="d-inline-flex align-items-center gap-1">
                                     <!-- Nút xem chi tiết (gắn thêm data-ma để JS nhận diện) -->
-                                    <button type="button" class="btn btn-sm btn-light border text-secondary shadow-xs"
+                                    <button type="button" class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="modal" data-bs-target="#modalChiTiet"
                                             data-ma="<%#: Eval("MaDonHang") %>"
                                             title="Xem chi tiết đơn hàng">
@@ -128,7 +119,7 @@
                                     </button>
 
                                     <!-- Nút sửa (gắn thêm data-ma và gọi hàm JS mở modal sửa) -->
-                                    <button type="button" class="btn btn-sm btn-light border text-primary shadow-xs"
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
                                             data-bs-toggle="modal" data-bs-target="#modalDonDatHang"
                                             data-ma="<%#: Eval("MaDonHang") %>"
                                             onclick="moModalSua(this)"
@@ -195,11 +186,11 @@
                             <table class="table table-custom align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="col-nowrap">Mã Hàng Hóa</th>
-                                        <th scope="col">Tên Hàng Hóa</th>
-                                        <th scope="col" class="text-end col-nowrap">Số Lượng</th>
-                                        <th scope="col" class="text-end col-nowrap">Đơn Giá</th>
-                                        <th scope="col" class="text-end col-nowrap">Thành Tiền</th>
+                                        <th scope="col" class="col-nowrap">Mã hàng hóa</th>
+                                        <th scope="col">Tên hàng hóa</th>
+                                        <th scope="col" class="text-end col-nowrap">Số lượng</th>
+                                        <th scope="col" class="text-end col-nowrap">Đơn giá</th>
+                                        <th scope="col" class="text-end col-nowrap">Thành tiền</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbXemChiTiet"></tbody>
@@ -260,7 +251,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h3 class="section-title">
                                 <i class="fa-solid fa-list-check"></i>
-                                <span>Hàng Hóa Đặt</span>
+                                <span>Hàng hóa đặt</span>
                             </h3>
                             <button type="button" class="btn btn-sm btn-outline-primary btn-icon fw-semibold" id="btnThemDong">
                                 <i class="fa-solid fa-plus"></i>
@@ -271,23 +262,23 @@
                             <table class="table table-custom align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Tên Hàng Hóa</th>
-                                        <th scope="col" class="text-end col-nowrap">Số Lượng</th>
-                                        <th scope="col" class="text-end col-nowrap">Đơn Giá</th>
-                                        <th scope="col" class="text-end col-nowrap">Thành Tiền</th>
-                                        <th scope="col" class="text-center col-nowrap">Thao Tác</th>
+                                        <th scope="col">Tên hàng hóa</th>
+                                        <th scope="col" class="text-end col-nowrap">Số lượng</th>
+                                        <th scope="col" class="text-end col-nowrap">Đơn giá</th>
+                                        <th scope="col" class="text-end col-nowrap">Thành tiền</th>
+                                        <th scope="col" class="text-center col-nowrap">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbChiTiet">
                                     <tr>
                                         <td>
-                                            <asp:DropDownList ID="ddlHangHoa" runat="server" CssClass="form-select form-select-sm ddl-hang-hoa">
+                                            <asp:DropDownList ID="ddlHangHoa" runat="server" aria-label="Tên hàng hóa" CssClass="form-select form-select-sm ddl-hang-hoa">
                                             </asp:DropDownList>
                                         </td>
-                                        <td><input type="number" name="SoLuong" min="1"
+                                        <td><span class="order-field">Số lượng</span><input type="number" name="SoLuong" min="1"
                                                    class="form-control form-control-sm text-end inp-so-luong tabular-nums"
                                                    value="1" aria-label="Số lượng" /></td>
-                                        <td><input type="number" name="DonGia" min="0" step="any"
+                                        <td><span class="order-field">Đơn giá</span><input type="number" name="DonGia" min="0" step="any"
                                                    class="form-control form-control-sm text-end inp-don-gia tabular-nums"
                                                    value="0" aria-label="Đơn giá" /></td>
                                         <td class="text-end fw-semibold thanh-tien col-nowrap tabular-nums">0 VND</td>
@@ -306,7 +297,7 @@
                     </div>
                     <div class="modal-footer modal-footer-modern">
                         <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Hủy</button>
-                        <asp:Button ID="btnLuuDon" runat="server" Text="Lưu đơn" OnClick="btnLuuDon_Click" CssClass="btn btn-primary px-4 fw-semibold shadow-sm" />
+                        <asp:Button ID="btnLuuDon" runat="server" Text="Lưu đơn" OnClick="btnLuuDon_Click" CssClass="btn btn-primary px-4 fw-semibold" />
                     </div>
                 </div>
             </div>

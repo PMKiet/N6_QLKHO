@@ -60,7 +60,7 @@ namespace N6_QLKHO
             _watchDays = SystemConfigHelper.WatchDays(_warnDays);
             _nguongTonToiThieu = (cfg != null && cfg.NguongTonToiThieu > 0) ? Math.Max(1, cfg.NguongTonToiThieu) : 10;
 
-            litLabelSapHetHan.Text = "Sắp Hết Hạn (&le; " + _warnDays + " Ngày)";
+            litLabelSapHetHan.Text = "Sắp hết hạn (&le; " + _warnDays + " ngày)";
             SetListItemText(ddlMucDoCanhBao, "alerts", "Cần cảnh báo (≤ " + _watchDays + " ngày)");
             SetListItemText(ddlMucDoCanhBao, "expiring30", "Sắp hết hạn (≤ " + _warnDays + " ngày)");
             SetListItemText(ddlMucDoCanhBao, "expiring60", "Cần theo dõi (" + (_warnDays + 1) + " - " + _watchDays + " ngày)");

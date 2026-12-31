@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Configuration;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -9,6 +11,27 @@ namespace N6_QLKHO
 {
     public partial class CaiDatHeThong : System.Web.UI.Page
     {
+        // Only the catalog name belongs in the admin view. Never render the connection string.
+        protected string DatabaseDisplayName
+        {
+            get
+            {
+                try
+                {
+                    var config = ConfigurationManager.ConnectionStrings["MyDbConnection"];
+                    if (config != null)
+                    {
+                        string name = new SqlConnectionStringBuilder(config.ConnectionString).InitialCatalog;
+                        if (!string.IsNullOrWhiteSpace(name) && Regex.IsMatch(name, @"^[\p{L}\p{N}_. -]{1,128}$"))
+                            return name;
+                    }
+                }
+                catch (ArgumentException) { }
+                catch (ConfigurationErrorsException) { }
+                return "Không xác định";
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             AuthHelper.SetNoCache(Response);

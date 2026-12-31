@@ -4,14 +4,124 @@
     outline-offset: 3px;
 }
 .sidebar :focus-visible { outline-color: #9edaff; }
-.flow-counts { font-size: .83rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.flow-counts span:first-child { color: var(--primary-hover); }
-.flow-counts span:last-child { color: var(--success-hover); }
-.guide h2 { font-size: 1.12rem; margin: 1.45rem 0 .65rem; }
-.guide li { margin-bottom: .55rem; }
-.guide a { font-weight: 600; text-decoration: underline; text-underline-offset: .16em; }
-.guide { max-width: 78ch; line-height: 1.65; }
+::selection { background: #c6e1ff; color: #102947; }
+input, textarea { caret-color: var(--primary-hover); }
+:where(.btn, .form-control, .form-select, .table-responsive):focus-visible {
+    outline: 3px solid #2472cb;
+    outline-offset: 2px;
+}
+.table-responsive:focus-visible { outline-offset: -3px; }
 .login-page .brand-panel h1 { font-size: clamp(1.65rem,2.1vw,2.2rem); }
+.login-page .form-control { min-height: 48px; font-size: 1rem; }
+.login-page .form-label-wms { font-size: .96rem; }
+.login-page .feature-desc { font-size: .94rem; }
+.login-page .btn-login-submit { font-size: 1rem; min-height: 48px; }
+
+/* Tra cứu theo tác vụ */
+.guide h2 { font-size: 1.12rem; margin: 24px 0 14px; }
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+.guide-grid section { padding: 24px; }
+.guide-grid h3, .ops-action h3, .account-notes h3 {
+    font-size: 1.06rem;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.guide-grid h3 i { color: var(--primary-color); width: 19px; }
+.guide-grid a { color: var(--primary-hover); font-weight: 600; text-underline-offset: 3px; }
+.guide-grid h3 a { text-decoration: none; }
+.guide-grid a:hover { color: #0b3983; text-decoration: underline; }
+.guide ol { padding-left: 1.35rem; margin: 0; }
+.guide li, .guide p, .ops-layout p, .account-notes { color: #3c526e; line-height: 1.6; }
+.guide li + li { margin-top: 6px; }
+.guide li::marker { color: var(--primary-hover); font-weight: 600; }
+.guide p:last-child, .ops-layout p { margin: 0; }
+@media (min-width: 1200px) {
+    .guide-grid section:not(:nth-child(3n + 1)) { border-left: 1px solid var(--border-color); }
+    .guide-grid section:nth-child(n + 4) { border-top: 1px solid var(--border-color); }
+}
+
+/* Bảo mật và vận hành */
+.account-layout, .ops-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr);
+    gap: clamp(24px, 3vw, 56px);
+    align-items: start;
+}
+.account-layout { max-width: 1120px; }
+.ops-layout { max-width: 1440px; }
+.ops-body, .account-form { padding: 24px; }
+.account-form .form-control { min-height: 46px; }
+.account-form .reveal { width: 48px; }
+.account-notes, .ops-steps { padding-top: 18px; max-width: 52ch; }
+.account-notes ul { margin: 16px 0 28px; padding-left: 20px; }
+.account-notes li + li { margin-top: 8px; }
+.account-notes li::marker, .ops-steps ol li::marker { color: var(--primary-color); font-weight: 700; }
+.ops-steps ol { margin: 18px 0 0; padding-left: 22px; }
+.ops-steps li { padding-left: 4px; margin-bottom: 18px; }
+.ops-steps p { margin-top: 4px; }
+.ops-action { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 24px 0; }
+.ops-action + .ops-action { border-top: 1px solid var(--border-color); padding-bottom: 0; }
+.ops-action .btn { min-width: 190px; padding-block: 10px; }
+.ops-action h3 { margin-bottom: 6px; }
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guide-grid section:nth-child(even) { border-left: 1px solid var(--border-color); }
+    .guide-grid section:nth-child(n + 3) { border-top: 1px solid var(--border-color); }
+}
+@media (max-width: 1399.98px) {
+    .ops-action { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+@media (max-width: 767.98px) {
+    .account-layout, .ops-layout, .guide-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+    .guide-grid section + section { border-top: 1px solid var(--border-color); }
+    .guide-grid section, .account-form, .ops-body { padding: 16px; }
+    .account-notes, .ops-steps { padding: 24px 6px 0; }
+    .account-form .btn-primary, .ops-action .btn { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
-    .sidebar, .main-content, .modal.fade .modal-dialog { transition: none; }
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+/* Tên cơ sở dữ liệu và thuật toán chỉ hiển thị trong phần quản trị. */
+.system-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .9rem 0; }
+.system-facts > div + div { border-top: 1px solid var(--border-color); }
+.system-facts dt { color: var(--text-secondary); font-weight: 500; }
+.system-facts dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .system-facts > div { display: block; padding: .65rem 0; }
+    .system-facts dd { margin-top: .2rem; text-align: left; }
+}
+
+.date-display { display: block; position: relative; min-width: 0; }
+.date-display input { min-width: 0; font-variant-numeric: tabular-nums; }
+.input-group > .date-display { flex: 1 1 auto; width: 1%; }
+.input-group > .date-display > .form-control { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+@media (min-width: 1250px) and (max-width: 1599.98px) {
+    .receipt-meta .date-display > .form-control { border-radius: var(--radius-sm); font-size: .91rem; }
+}
+/* Khi chỉnh sửa, trình duyệt quản lý các phần ngày, giờ và nút lịch. */
+@media (forced-colors: none) {
+    .date-display:not(:focus-within)::after {
+        content: attr(data-date-label);
+        position: absolute;
+        inset: 2px 2.1rem 2px .65rem;
+        display: flex;
+        align-items: center;
+        background: #fff;
+        pointer-events: none;
+        white-space: nowrap;
+        color: var(--text-main);
+        font-size: .95rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .date-display.date-empty::after { color: #506178; }
+    .date-display:not(:focus-within) input::-webkit-datetime-edit { opacity: 0; }
 }

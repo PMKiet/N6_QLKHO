@@ -4,7 +4,7 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%: string.IsNullOrWhiteSpace(Page.Title) ? "Tổng Quan" : Page.Title %> - Quản Lý Kho N6</title>
+    <title><%: string.IsNullOrWhiteSpace(Page.Title) ? "Tổng quan" : Page.Title %> - Quản lý kho N6</title>
 
 
     <!-- Bootstrap 5 CSS -->
@@ -37,7 +37,7 @@
                 </div>
                 <div class="overflow-hidden">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="brand-title">QL KHO N6</span>
+                        <span class="brand-title">N6 WMS</span>
 
                     </div>
                     <small class="brand-subtitle text-truncate">Quản lý kho vật tư</small>
@@ -47,7 +47,6 @@
             <!-- Sidebar Menu -->
             <div class="sidebar-scroll">
 
-                <div class="menu-title">Tổng Quan</div>
                 <ul class="nav flex-column">
                     <li class="nav-item">
                         <a class="nav-link" href="~/Dashboard.aspx" runat="server">
@@ -59,7 +58,7 @@
                     </li>
                 </ul>
 
-                <div class="menu-title">Danh Mục &amp; Tồn Kho</div>
+                <div class="menu-title">Danh mục và tồn kho</div>
                 <ul class="nav flex-column">
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="collapse" href="#danhmucSubmenu" role="button" aria-expanded="false" aria-controls="danhmucSubmenu">
@@ -73,17 +72,17 @@
                             <ul class="submenu flex-column">
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/HangHoa.aspx" runat="server">
-                                        <i class="fa-solid fa-box me-2 opacity-75"></i> Hàng Hóa
+                                        <i class="fa-solid fa-box me-2 opacity-75"></i> Hàng hóa
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/LoaiHangHoa.aspx" runat="server">
-                                        <i class="fa-solid fa-tags me-2 opacity-75"></i> Loại Hàng Hóa
+                                        <i class="fa-solid fa-tags me-2 opacity-75"></i> Loại hàng hóa
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/NhaCungCap.aspx" runat="server">
-                                        <i class="fa-solid fa-truck-field me-2 opacity-75"></i> Nhà Cung Cấp
+                                        <i class="fa-solid fa-truck-field me-2 opacity-75"></i> Nhà cung cấp
                                     </a>
                                 </li>
                             </ul>
@@ -99,7 +98,7 @@
                     </li>
                 </ul>
 
-                <div class="menu-title">Nghiệp Vụ Kho</div>
+                <div class="menu-title">Nghiệp vụ kho</div>
                 <ul class="nav flex-column">
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="collapse" href="#khoSubmenu" role="button" aria-expanded="false" aria-controls="khoSubmenu">
@@ -113,12 +112,12 @@
                             <ul class="submenu flex-column">
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/PhieuNhap.aspx" runat="server">
-                                        <i class="fa-solid fa-file-arrow-down me-2 opacity-75"></i> Lập Phiếu Nhập
+                                        <i class="fa-solid fa-file-arrow-down me-2 opacity-75"></i> Lập phiếu nhập
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="~/PhieuXuat.aspx" runat="server">
-                                        <i class="fa-solid fa-file-arrow-up me-2 opacity-75"></i> Lập Phiếu Xuất
+                                        <i class="fa-solid fa-file-arrow-up me-2 opacity-75"></i> Lập phiếu xuất
                                     </a>
                                 </li>
                             </ul>
@@ -142,7 +141,7 @@
                     </li>
                 </ul>
 
-                <div class="menu-title">Hệ Thống &amp; Cảnh Báo</div>
+                <div class="menu-title">Hệ thống</div>
                 <ul class="nav flex-column">
                     <li class="nav-item" id="liQuanTriHeThong" runat="server">
                         <a class="nav-link" data-bs-toggle="collapse" href="#adminSubmenu" role="button" aria-expanded="false" aria-controls="adminSubmenu">
@@ -198,13 +197,13 @@
                             <i class="fa-solid fa-chevron-right small opacity-50"></i>
                             <span class="text-primary fw-semibold"><%: string.IsNullOrWhiteSpace(Page.Title) ? "Tổng quan" : Page.Title %></span>
                         </nav>
-                        <div class="header-page-title"><%: string.IsNullOrWhiteSpace(Page.Title) ? "Bảng Điều Khiển Tổng Quan" : Page.Title %></div>
+                        <a class="header-page-title d-lg-none text-decoration-none" href="Dashboard.aspx"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i>N6 WMS</a>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center gap-3">
                     <div class="dropdown">
-                        <a href="#" class="user-badge dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a href="#" class="user-badge dropdown-toggle" id="dropdownUser1" aria-label="Menu tài khoản" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="user-avatar">
                                 <i class="fa-solid fa-user-check"></i>
                             </span>
@@ -253,6 +252,32 @@
 
     <!-- Script tự động đánh dấu active menu đang truy cập -->
     <script>
+        // Giữ nguyên giá trị ISO và bộ chọn ngày gốc. Không đổi múi giờ khi định dạng.
+        (() => {
+            const fields = document.querySelectorAll('input[type="date"], input[type="datetime-local"]');
+            if (!fields.length) return;
+            const refresh = field => {
+                const [day, time] = field.value.split('T');
+                const date = day ? day.split('-').reverse().join('/') : 'dd/MM/yyyy';
+                field.parentElement.dataset.dateLabel = field.type === 'datetime-local'
+                    ? date + ' ' + (time ? time.slice(0, 5) : 'HH:mm') : date;
+                field.parentElement.classList.toggle('date-empty', !day);
+            };
+            fields.forEach(field => {
+                const wrapper = document.createElement('span');
+                wrapper.className = 'date-display';
+                field.before(wrapper);
+                wrapper.appendChild(field);
+                refresh(field);
+                ['input', 'change', 'blur'].forEach(event => field.addEventListener(event, () => refresh(field)));
+            });
+            const refreshAll = () => fields.forEach(refresh);
+            window.addEventListener('pageshow', refreshAll);
+            document.addEventListener('show.bs.modal', refreshAll);
+            document.addEventListener('shown.bs.modal', refreshAll);
+            document.addEventListener('reset', () => requestAnimationFrame(refreshAll));
+        })();
+
         const rail = document.getElementById('sidebarNav');
         const trigger = document.getElementById('menuButton');
         const compact = matchMedia('(max-width: 991.98px)');
@@ -275,9 +300,44 @@
                 trigger.focus();
             }
         });
-        document.querySelectorAll('label:not([for])').forEach(label => {
-            const field = label.parentElement.querySelector('input:not([type=hidden]),select,textarea');
+        document.querySelectorAll('label').forEach(label => {
+            if (label.control) return;
+            if (label.htmlFor) {
+                const target = document.getElementById('MainContent_' + label.htmlFor);
+                if (target) label.htmlFor = target.id;
+                return;
+            }
+            const group = label.closest('[class*="col-"]') || label.parentElement;
+            const field = label.parentElement.querySelector('input:not([type=hidden]),select,textarea') || group.querySelector('input:not([type=hidden]),select,textarea');
             if (field && field.id && !label.contains(field)) label.htmlFor = field.id;
+        });
+        document.querySelectorAll('.table-responsive').forEach(region => {
+            // Trên điện thoại, đưa nhãn cột đến từng giá trị của dòng dữ liệu.
+            const table = region.querySelector('table.table-custom');
+            if (table && !table.closest('.modal, .phieu-in')) {
+                const header = table.querySelector('tr');
+                const names = header ? Array.from(header.cells, cell => cell.textContent.trim()) : [];
+                if (names.length > 2 && header.querySelector('th')) {
+                    table.classList.add('mobile-records');
+                    header.classList.add('column-names');
+                    for (const row of table.rows) {
+                        if (row === header || row.cells.length !== names.length || row.querySelector('td[colspan]')) continue;
+                        row.classList.add('record');
+                        Array.from(row.cells).forEach((cell, index) => cell.dataset.column = names[index]);
+                    }
+                }
+            }
+            region.tabIndex = 0;
+            region.setAttribute('role', 'region');
+            const title = region.closest('.wms-card,.modal-content')?.querySelector('.section-title,.modal-title');
+            region.setAttribute('aria-label', title?.textContent.trim() || 'Bảng dữ liệu');
+        });
+        document.querySelectorAll('.receipt-fields select, .receipt-fields input[readonly]').forEach(field => {
+            const showValue = () => {
+                field.title = field.selectedOptions ? (field.selectedOptions[0]?.text || '') : field.value;
+            };
+            showValue();
+            field.addEventListener('change', showValue);
         });
         document.querySelectorAll('a[title],button[title]').forEach(el => {
             if (!el.textContent.trim() && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.title);
@@ -297,6 +357,7 @@
                     const linkFile = href.split('?')[0].replace(/^~\//, '').split('/').pop().toLowerCase();
                     if (currentFile === linkFile) {
                         link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
                         link.setAttribute('aria-current', 'page');
 
                         const parentCollapse = link.closest('.collapse');

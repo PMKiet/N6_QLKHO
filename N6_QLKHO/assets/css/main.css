@@ -1,7 +1,7 @@
 /* ==========================================================================
    N6_QLKHO - MAIN STYLESHEET (assets/css/main.css)
    Modern Minimalist Admin Dashboard - Light Theme
-   Includes: CSS Variables, Reset, Typography (Inter), Sidebar, Header,
+   Includes: CSS Variables, Reset, Typography, Sidebar, Header,
              Breadcrumb, Main Layout, Footer, Login & Print Layout
    ========================================================================== */
 
@@ -10,23 +10,27 @@
     /* Layout Dimensions */
     --sidebar-width: 248px;
     --header-height: 62px;
+    --bs-primary-rgb: 21, 91, 198;
+    --bs-success-rgb: 8, 118, 83;
+    --bs-danger-rgb: 183, 42, 48;
+    --bs-link-color-rgb: 19, 82, 175;
 
     /* Modern Minimalist Palette (Light Theme) */
 
     --bs-secondary-rgb: 72, 91, 116;
-    --bg-main: #f2f5fa;
-    --bg-body: #f2f5fa;
+    --bg-main: #f2f6fa;
+    --bg-body: #f2f6fa;
     --bg-card: #FFFFFF;
     --bg-subtle: #F9FAFB;
 
-    --sidebar-bg: #102444;
-    --sidebar-brand-bg: #102444;
-    --sidebar-hover-bg: #1F2937;
-    --sidebar-active-bg: #165ad6;
+    --sidebar-bg: #102947;
+    --sidebar-brand-bg: #102947;
+    --sidebar-hover-bg: #1e4064;
+    --sidebar-active-bg: #155bc6;
 
     /* Primary & Semantic Colors */
-    --primary-color: #165ad6;
-    --primary-hover: #1D4ED8;
+    --primary-color: #155bc6;
+    --primary-hover: #104ba8;
     --primary-soft: #EFF6FF;
     --primary-border: #BFDBFE;
 
@@ -45,42 +49,42 @@
     --danger-soft: #FEF2F2;
     --danger-border: #FECACA;
 
-    --info-color: #165ad6;
-    --info-hover: #1D4ED8;
+    --info-color: #155bc6;
+    --info-hover: #104ba8;
     --info-soft: #EFF6FF;
     --info-border: #BFDBFE;
 
-    --indigo-color: #165ad6;
+    --indigo-color: #155bc6;
     --indigo-soft: #EFF6FF;
 
     /* Typography Colors */
-    --text-main: #1F2937;
-    --text-body: #1F2937;
+    --text-main: #152e49;
+    --text-body: #152e49;
     --text-secondary: #506178;
     --text-muted: #506178;
     --text-sidebar: #dfebff;
     --text-sidebar-muted: #acbfdb;
 
     /* Borders, Radius & Minimalist Shadows */
-    --border-color: #dbe3ee;
-    --border-input: #b7c6da;
+    --border-color: #d6e0eb;
+    --border-input: #94a8bf;
     --radius-sm: 6px;
     --radius-md: 8px;
-    --radius-lg: 10px;
+    --radius-lg: 9px;
     --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
     --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
     --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.08);
     --shadow-lg: 0 12px 24px -4px rgba(17, 24, 39, 0.12);
 
     /* WMS Shell Unified Variables */
-    --wms-accent: #165ad6;
-    --wms-accent-dark: #1D4ED8;
+    --wms-accent: #155bc6;
+    --wms-accent-dark: #104ba8;
     --wms-accent-soft: #EFF6FF;
     --wms-accent-border: #BFDBFE;
-    --wms-slate-900: #1F2937;
+    --wms-slate-900: #152e49;
     --wms-slate-700: #374151;
     --wms-slate-500: #506178;
-    --wms-border: #dbe3ee;
+    --wms-border: #d6e0eb;
 }
 
 /* ==========================================================================
@@ -97,7 +101,7 @@ body {
     background-color: var(--bg-main);
     color: var(--text-main);
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
@@ -135,11 +139,11 @@ a {
     transition: transform 0.25s ease, width 0.25s ease;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid #1F2937;
+    border-right: 1px solid #152e49;
 }
 
 .sidebar .brand {
-    padding: 14px 16px;
+    padding: 17px 20px;
     background-color: var(--sidebar-brand-bg);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -161,10 +165,10 @@ a {
 }
 
 .brand-title {
-    font-size: 0.95rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: #FFFFFF;
-    letter-spacing: 0.3px;
+    letter-spacing: .025em;
 }
 
 .brand-pro-badge {
@@ -179,7 +183,7 @@ a {
 
 .brand-subtitle {
     color: var(--text-sidebar-muted);
-    font-size: 0.75rem;
+    font-size: .84rem;
     display: block;
 }
 
@@ -199,23 +203,23 @@ a {
 }
 
 .sidebar .menu-title {
-    font-size: 0.7rem;
+    font-size: .72rem;
     text-transform: uppercase;
     letter-spacing: 1px;
-    padding: 16px 12px 6px 12px;
+    padding: 19px 12px 8px;
     color: var(--text-sidebar-muted);
     font-weight: 600;
 }
 
 .sidebar .nav-link {
     color: var(--text-sidebar);
-    padding: 10px 12px;
+    padding: 11px 12px;
     border-radius: var(--radius-sm);
     margin-bottom: 2px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.94rem;
+    font-size: .98rem;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
@@ -260,13 +264,13 @@ a {
     list-style: none;
     margin: 2px 0 4px 0;
     padding: 4px 0;
-    background: rgba(255, 255, 255, 0.03);
+    background: transparent;
     border-radius: var(--radius-sm);
 }
 
 .sidebar .submenu .nav-link {
-    padding: 8px 12px 8px 40px;
-    font-size: 0.84rem;
+    padding: 10px 8px 10px 30px;
+    font-size: .915rem;
     color: var(--text-sidebar);
     background-color: transparent;
     margin-bottom: 1px;
@@ -333,8 +337,8 @@ a {
 .header-breadcrumb {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
+    gap: 12px;
+    font-size: .94rem;
     color: var(--text-secondary);
     font-weight: 500;
     line-height: 1.2;
@@ -358,11 +362,11 @@ a {
 }
 
 .user-badge {
-    background: var(--bg-main);
-    border: 1px solid var(--border-color);
+    background: transparent;
+    border: 1px solid transparent;
     padding: 4px 12px 4px 6px;
-    border-radius: 999px;
-    transition: all 0.15s ease;
+    border-radius: 7px;
+    transition: background-color .16s, color .16s, border-color .16s;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -371,17 +375,17 @@ a {
 }
 
 .user-badge:hover {
-    background: #FFFFFF;
+    background: var(--primary-soft);
     border-color: #dfebff;
     color: var(--text-main);
 }
 
 .user-avatar {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background-color: var(--primary-color);
-    color: #FFFFFF;
+    background-color: var(--primary-soft);
+    color: var(--primary-hover);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -398,13 +402,13 @@ a {
 }
 
 .user-name {
-    font-size: 0.82rem;
+    font-size: .93rem;
     font-weight: 600;
     color: var(--text-main);
 }
 
 .user-role {
-    font-size: 0.72rem;
+    font-size: .81rem;
     color: var(--text-secondary);
     font-weight: 500;
 }
@@ -430,8 +434,8 @@ a {
     text-align: center;
     color: var(--text-secondary);
     padding: 14px 24px;
-    background-color: #FFFFFF;
-    border-top: 1px solid var(--border-color);
+    background-color: transparent;
+    border-top: none;
     font-size: 0.8rem;
 }
 
@@ -441,9 +445,9 @@ a {
 .page-header,
 .wms-topbar,
 .page-header-card {
-    padding: 4px 0 14px;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 16px;
+    padding: 3px 0 2px;
+    border-bottom: 0;
+    margin-bottom: 18px;
     gap: 12px;
     flex-wrap: wrap;
 }
@@ -451,29 +455,30 @@ a {
 .page-icon,
 .wms-theme-emerald .page-icon,
 .wms-theme-sky .page-icon {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--radius-md);
-    background-color: var(--primary-soft);
+    background-color: transparent;
     color: var(--primary-color);
-    border: 1px solid var(--primary-border);
+    border: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     flex-shrink: 0;
     box-shadow: none;
 }
 
 .page-title {
-    font-size: clamp(1.2rem,1.6vw,1.55rem);
+    font-size: clamp(1.38rem,1.55vw,1.8rem);
     font-weight: 700;
     color: var(--text-main);
     margin-bottom: 0.15rem;
+    letter-spacing: -.02em;
 }
 
 .page-subtitle {
-    font-size: 0.85rem;
+    font-size: .94rem;
     color: var(--text-secondary);
     margin-bottom: 0;
 }
@@ -498,9 +503,9 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--bg-main);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     padding: 6px 14px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -541,7 +546,7 @@ body.login-page {
 
 .login-wrapper {
     width: 100%;
-    max-width: 1020px;
+    max-width: 1060px;
     background: #FFFFFF;
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -550,8 +555,7 @@ body.login-page {
 }
 
 .brand-panel {
-    background: linear-gradient(145deg, #102444, #103e83);
-    background-color: #0F172A;
+    background: var(--sidebar-bg);
     color: #FFFFFF;
     padding: clamp(26px, 3vw, 50px);
     position: relative;
@@ -631,7 +635,7 @@ body.login-page {
     border-radius: 999px;
     background: rgba(5, 150, 105, 0.18);
     color: #34D399;
-    font-size: 0.75rem;
+    font-size: .84rem;
     font-weight: 600;
 }
 
@@ -723,7 +727,7 @@ body.login-page {
         border: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        color: #102444 !important;
+        color: #102947 !important;
         font-size: 11pt;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -735,7 +739,7 @@ body.login-page {
 
     .phieu-in .text-primary,
     .phieu-in .text-success {
-        color: #102444 !important;
+        color: #102947 !important;
     }
 
     .phieu-in .bg-light {
@@ -747,7 +751,7 @@ body.login-page {
     .phieu-in .badge,
     .phieu-in .pay-badge {
         background: #FFFFFF !important;
-        color: #102444 !important;
+        color: #102947 !important;
         border: 1px solid #4B5563 !important;
     }
 
@@ -766,12 +770,12 @@ body.login-page {
         border: 1px solid #4B5563 !important;
         padding: 5px 7px !important;
         background: transparent !important;
-        color: #102444 !important;
+        color: #102947 !important;
         vertical-align: middle;
     }
 
     .phieu-in th {
-        background: #dbe3ee !important;
+        background: #d6e0eb !important;
         font-weight: 700;
         text-transform: none;
     }
@@ -803,7 +807,7 @@ body.login-page {
     }
 
     .table-custom th {
-        background: #dbe3ee !important;
+        background: #d6e0eb !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -811,6 +815,6 @@ body.login-page {
     .print-zone .pay-badge {
         border: 1px solid #4B5563;
         background: #FFFFFF !important;
-        color: #102444 !important;
+        color: #102947 !important;
     }
 }

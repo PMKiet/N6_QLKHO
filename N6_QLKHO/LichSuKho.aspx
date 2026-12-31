@@ -5,7 +5,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="wms-shell">
+    <div class="wms-shell screen-LichSuKho">
 
         <!-- Thanh tiêu đề + công cụ xuất danh sách -->
         <div class="wms-topbar d-flex flex-wrap justify-content-between align-items-center gap-3 no-print">
@@ -15,19 +15,19 @@
                 </div>
                 <div>
                     <h1 class="page-title mb-1">Lịch sử giao dịch kho</h1>
-                    <p class="page-subtitle">Tra cứu, quản lý trạng thái thanh toán, in và xuất file phiếu nhập / xuất kho</p>
+                    <p class="page-subtitle">Tra cứu, in và xuất chứng từ nhập, xuất kho.</p>
                 </div>
             </div>
 
             <asp:Panel ID="pnlCongCu" runat="server" CssClass="d-flex flex-wrap align-items-center gap-2">
                 <span id="selCount" class="small text-muted me-1">Chưa chọn phiếu (xuất tất cả)</span>
-                <asp:LinkButton ID="btnXuatExcel" runat="server" CssClass="btn btn-outline-success btn-sm fw-semibold bg-white px-3 py-2 shadow-xs" OnClick="btnXuatExcel_Click" CausesValidation="false" ToolTip="Xuất các phiếu đã chọn (hoặc toàn bộ kết quả lọc nếu chưa chọn)">
+                <asp:LinkButton ID="btnXuatExcel" runat="server" CssClass="btn btn-outline-success btn-sm fw-semibold bg-white px-3 py-2" OnClick="btnXuatExcel_Click" CausesValidation="false" ToolTip="Xuất các phiếu đã chọn (hoặc toàn bộ kết quả lọc nếu chưa chọn)">
                     <i class="fa-solid fa-file-excel me-1"></i> Excel
                 </asp:LinkButton>
-                <asp:LinkButton ID="btnXuatWord" runat="server" CssClass="btn btn-outline-primary btn-sm fw-semibold bg-white px-3 py-2 shadow-xs" OnClick="btnXuatWord_Click" CausesValidation="false" ToolTip="Xuất các phiếu đã chọn (hoặc toàn bộ kết quả lọc nếu chưa chọn)">
+                <asp:LinkButton ID="btnXuatWord" runat="server" CssClass="btn btn-outline-primary btn-sm fw-semibold bg-white px-3 py-2" OnClick="btnXuatWord_Click" CausesValidation="false" ToolTip="Xuất các phiếu đã chọn (hoặc toàn bộ kết quả lọc nếu chưa chọn)">
                     <i class="fa-solid fa-file-word me-1"></i> Word
                 </asp:LinkButton>
-                <button type="button" class="btn btn-outline-danger btn-sm fw-semibold bg-white px-3 py-2 shadow-xs" onclick="inDanhSach();" title="In / lưu PDF danh sách đang xem (chỉ các phiếu đã chọn nếu có chọn)">
+                <button type="button" class="btn btn-outline-danger btn-sm fw-semibold bg-white px-3 py-2" onclick="inDanhSach();" title="In / lưu PDF danh sách đang xem (chỉ các phiếu đã chọn nếu có chọn)">
                     <i class="fa-solid fa-print me-1"></i> In danh sách
                 </button>
             </asp:Panel>
@@ -41,14 +41,7 @@
 
             <!-- Bộ lọc -->
             <div class="wms-card no-print">
-                <div class="wms-card-header">
-                    <h2 class="section-title">
-                        <i class="fa-solid fa-filter"></i>
-                        <span>Bộ Lọc Tra Cứu Dữ Liệu</span>
-                    </h2>
-                    <span class="text-muted small">Lọc theo thời gian &amp; từ khóa</span>
-                </div>
-                <div class="p-4">
+                <div class="query-panel" role="search" aria-label="Bộ lọc tra cứu">
                     <div class="row g-3 align-items-end">
                         <div class="col-12 col-md-6 col-lg-5">
                             <label for="txtTuKhoa" class="form-label-wms">Từ khóa tìm kiếm</label>
@@ -66,7 +59,7 @@
                             <asp:TextBox ID="txtDenNgay" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
                         </div>
                         <div class="col-12 col-lg-3 d-grid">
-                            <asp:Button ID="btnTimKiem" runat="server" Text="Tìm kiếm dữ liệu" CssClass="btn btn-primary btn-search fw-semibold shadow-sm" OnClick="btnTimKiem_Click" />
+                            <asp:Button ID="btnTimKiem" runat="server" Text="Tìm kiếm dữ liệu" CssClass="btn btn-primary btn-search fw-semibold" OnClick="btnTimKiem_Click" />
                         </div>
                     </div>
                 </div>
@@ -84,12 +77,12 @@
                 <ul class="nav nav-tabs wms-tabs m-0 no-print" id="khoTabs" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="nhap-tab" data-bs-toggle="tab" data-bs-target="#nhap-content" type="button" role="tab" aria-controls="nhap-content" aria-selected="true">
-                            <i class="fa-solid fa-file-arrow-down text-success me-2"></i>Lịch Sử Nhập Kho
+                            <i class="fa-solid fa-file-arrow-down text-success me-2"></i>Lịch sử nhập kho
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="xuat-tab" data-bs-toggle="tab" data-bs-target="#xuat-content" type="button" role="tab" aria-controls="xuat-content" aria-selected="false">
-                            <i class="fa-solid fa-file-arrow-up text-primary me-2"></i>Lịch Sử Xuất Kho
+                            <i class="fa-solid fa-file-arrow-up text-primary me-2"></i>Lịch sử xuất kho
                         </button>
                     </li>
                 </ul>
@@ -115,26 +108,26 @@
                                             <input type="checkbox" class="form-check-input chk-row" name="chkNhap" value='<%# HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("MaPhieu"))) %>' title="Chọn phiếu này" />
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:BoundField DataField="MaPhieu" HeaderText="Mã Phiếu" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="fw-semibold col-nowrap" />
-                                    <asp:BoundField DataField="Ngay" HeaderText="Ngày Nhập" DataFormatString="{0:dd/MM/yyyy HH:mm}" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap text-secondary tabular-nums" />
-                                    <asp:BoundField DataField="DoiTac" HeaderText="Nhà Cung Cấp" ItemStyle-CssClass="fw-medium" />
-                                    <asp:BoundField DataField="NhanVien" HeaderText="Nhân Viên Lập" />
-                                    <asp:TemplateField HeaderText="Thanh Toán" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
+                                    <asp:BoundField DataField="MaPhieu" HeaderText="Mã phiếu" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="fw-semibold col-nowrap" />
+                                    <asp:BoundField DataField="Ngay" HeaderText="Ngày nhập" DataFormatString="{0:dd/MM/yyyy HH:mm}" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap text-secondary tabular-nums" />
+                                    <asp:BoundField DataField="DoiTac" HeaderText="Nhà cung cấp" ItemStyle-CssClass="fw-medium" />
+                                    <asp:BoundField DataField="NhanVien" HeaderText="Nhân viên lập" />
+                                    <asp:TemplateField HeaderText="Thanh toán" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                         <ItemTemplate>
                                             <span class='pay-badge <%# Convert.ToString(Eval("TrangThaiThanhToan")) == "Đã thanh toán" ? "paid" : "unpaid" %>'><%# Server.HtmlEncode(Convert.ToString(Eval("TrangThaiThanhToan"))) %></span>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:BoundField DataField="TongTien" HeaderText="Tổng Tiền" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-success col-nowrap tabular-nums" />
-                                    <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ItemStyle-CssClass="text-center col-nowrap no-print" HeaderStyle-CssClass="text-center col-nowrap no-print">
+                                    <asp:BoundField DataField="TongTien" HeaderText="Tổng tiền" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-success col-nowrap tabular-nums" />
+                                    <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ItemStyle-CssClass="text-center col-nowrap no-print" HeaderStyle-CssClass="text-center col-nowrap no-print">
                                         <ItemTemplate>
                                             <div class="row-actions">
-                                                <asp:LinkButton ID="btnInNhap" runat="server" CssClass="btn btn-light text-primary border shadow-xs" CommandName="InPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
+                                                <asp:LinkButton ID="btnInNhap" runat="server" CssClass="btn btn-light text-primary border" CommandName="InPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
                                                     <i class="fa-solid fa-print"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnDoiTrangThaiNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
+                                                <asp:LinkButton ID="btnDoiTrangThaiNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border" CommandName="DoiTrangThaiNhap" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
                                                     <i class="fa-solid fa-rotate"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnXoaNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-danger border shadow-xs" CommandName="XoaPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' OnClientClick="return confirm('Bạn có chắc chắn muốn hủy phiếu nhập này và hoàn trừ tồn kho các lô tương ứng?');" ToolTip="Hủy phiếu nhập &amp; hoàn trừ tồn kho">
+                                                <asp:LinkButton ID="btnXoaNhap" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-danger border" CommandName="XoaPhieuNhap" CommandArgument='<%# Eval("MaPhieu") %>' OnClientClick="return confirm('Bạn có chắc chắn muốn hủy phiếu nhập này và hoàn trừ tồn kho các lô tương ứng?');" ToolTip="Hủy phiếu nhập &amp; hoàn trừ tồn kho">
                                                     <i class="fa-regular fa-trash-can"></i>
                                                 </asp:LinkButton>
                                             </div>
@@ -173,29 +166,29 @@
                                             <input type="checkbox" class="form-check-input chk-row" name="chkXuat" value='<%# HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("MaPhieu"))) %>' title="Chọn phiếu này" />
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:BoundField DataField="MaPhieu" HeaderText="Mã Phiếu" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="fw-semibold col-nowrap" />
-                                    <asp:BoundField DataField="Ngay" HeaderText="Ngày Xuất" DataFormatString="{0:dd/MM/yyyy HH:mm}" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap text-secondary tabular-nums" />
-                                    <asp:BoundField DataField="DoiTac" HeaderText="Khách Hàng / Đơn Hàng" ItemStyle-CssClass="fw-medium" />
-                                    <asp:BoundField DataField="NhanVien" HeaderText="Nhân Viên Lập" />
-                                    <asp:TemplateField HeaderText="Thanh Toán" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
+                                    <asp:BoundField DataField="MaPhieu" HeaderText="Mã phiếu" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="fw-semibold col-nowrap" />
+                                    <asp:BoundField DataField="Ngay" HeaderText="Ngày xuất" DataFormatString="{0:dd/MM/yyyy HH:mm}" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap text-secondary tabular-nums" />
+                                    <asp:BoundField DataField="DoiTac" HeaderText="Khách hàng / đơn hàng" ItemStyle-CssClass="fw-medium" />
+                                    <asp:BoundField DataField="NhanVien" HeaderText="Nhân viên lập" />
+                                    <asp:TemplateField HeaderText="Thanh toán" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                         <ItemTemplate>
                                             <span class='pay-badge <%# Convert.ToString(Eval("TrangThaiThanhToan")) == "Đã thanh toán" ? "paid" : "unpaid" %>'><%# Server.HtmlEncode(Convert.ToString(Eval("TrangThaiThanhToan"))) %></span>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:BoundField DataField="TongTien" HeaderText="Tổng Tiền" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-primary col-nowrap tabular-nums" />
-                                    <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ItemStyle-CssClass="text-center col-nowrap no-print" HeaderStyle-CssClass="text-center col-nowrap no-print">
+                                    <asp:BoundField DataField="TongTien" HeaderText="Tổng tiền" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-primary col-nowrap tabular-nums" />
+                                    <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="150px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ItemStyle-CssClass="text-center col-nowrap no-print" HeaderStyle-CssClass="text-center col-nowrap no-print">
                                         <ItemTemplate>
                                             <div class="row-actions">
-                                                <asp:LinkButton ID="btnInXuat" runat="server" CssClass="btn btn-light text-primary border shadow-xs" CommandName="InPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
+                                                <asp:LinkButton ID="btnInXuat" runat="server" CssClass="btn btn-light text-primary border" CommandName="InPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Xem chi tiết &amp; in phiếu">
                                                     <i class="fa-solid fa-print"></i>
                                                 </asp:LinkButton>
-                                                <asp:LinkButton ID="btnDoiTrangThaiXuat" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border shadow-xs" CommandName="DoiTrangThaiXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
+                                                <asp:LinkButton ID="btnDoiTrangThaiXuat" runat="server" Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>' CssClass="btn btn-light text-warning border" CommandName="DoiTrangThaiXuat" CommandArgument='<%# Eval("MaPhieu") %>' ToolTip="Đổi trạng thái thanh toán">
                                                     <i class="fa-solid fa-rotate"></i>
                                                 </asp:LinkButton>
                                                 <asp:LinkButton ID="btnXoaXuat" runat="server"
                                                     Visible='<%# N6_QLKHO.AuthHelper.IsAdmin() %>'
                                                     Enabled='<%# Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy")) %>'
-                                                    CssClass='<%# (Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy"))) ? "btn btn-light text-danger border shadow-xs" : "btn btn-light text-muted border shadow-xs opacity-50" %>'
+                                                    CssClass='<%# (Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy"))) ? "btn btn-light text-danger border" : "btn btn-light text-muted border shadow-xs opacity-50" %>'
                                                     CommandName="XoaPhieuXuat" CommandArgument='<%# Eval("MaPhieu") %>'
                                                     OnClientClick='<%# GetXoaPhieuXuatOnClick(Eval("CoTheHuy")) %>'
                                                     ToolTip='<%# (Eval("CoTheHuy") != DBNull.Value && Convert.ToBoolean(Eval("CoTheHuy"))) ? "Hủy phiếu xuất và hoàn trả tồn kho theo lô FEFO" : "Không hỗ trợ xóa phiếu xuất cũ: chứng từ chưa lưu nhật ký lô ChiTietLoXuat" %>'>
@@ -236,8 +229,8 @@
                     <asp:LinkButton ID="btnXuatWordPhieu" runat="server" CssClass="btn btn-outline-primary fw-semibold" OnClick="btnXuatWordPhieu_Click" CausesValidation="false">
                         <i class="fa-solid fa-file-word me-1"></i> Xuất Word
                     </asp:LinkButton>
-                    <button type="button" class="btn btn-danger fw-semibold shadow-sm" onclick="window.print();">
-                        <i class="fa-solid fa-print me-1"></i> In / Lưu PDF
+                    <button type="button" class="btn btn-danger fw-semibold" onclick="window.print();">
+                        <i class="fa-solid fa-print me-1"></i> In hoặc lưu PDF
                     </button>
                 </div>
             </div>

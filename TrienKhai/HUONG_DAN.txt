@@ -1,0 +1,11 @@
+﻿Bộ triển khai N6 từ Git
+
+Chuẩn bị Windows x64, Windows PowerShell 5.1, Visual Studio 2022 (ASP.NET and web development, .NET Framework 4.7.2 Developer Pack), IIS Express 10 và SQL Server Express LocalDB 2019 trở lên. Đặt dự án ở đường dẫn ngắn, có quyền ghi.
+
+1. Mở N6_QLKHO.sln. Chọn Restore NuGet Packages trên solution. Cần mạng nếu máy chưa có các gói thư viện.
+2. Trong TrienKhai, chạy 00_Publish.bat để build Release và tạo Web. Chạy 01_KiemTra.bat để kiểm tra môi trường.
+3. Chạy 02_KhoiTao.bat và tự đặt mật khẩu riêng cho quanly.demo và nhanvien.demo. Tập lệnh chuyển hai giá trị đã băm vào SQL khi tạo bộ dữ liệu mẫu lần đầu. Không chạy riêng tệp SQL trong SSMS.
+4. Chạy 03_Chay.bat để mở http://localhost:52127/Login.aspx. Chỉ dùng trên máy cục bộ. Nếu cổng bận, chạy .\N6.ps1 Start -Port 52128 trong Windows PowerShell tại thư mục này.
+5. Chạy 04_Dung.bat khi kết thúc. Lần sau chỉ cần chạy 03_Chay.bat. Nếu có yêu cầu sao lưu hoặc phục hồi từ giao diện quản lý, chạy 05_XuLySaoLuu.bat trước khi dừng. Phục hồi tạo CSDL mới để đối chiếu.
+
+Web chứa bản chạy và cấu hình riêng. Data chứa dữ liệu LocalDB và bản sao lưu. Giữ nguyên vị trí thư mục sau khi tạo CSDL. Khi cần publish lại, dừng ứng dụng rồi đổi tên Web thành Web_cu trước khi chạy bước 2. Giữ nguyên Data. Không đưa các thư mục này lên Git.

@@ -4,10 +4,10 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="wms-shell">
+    <div class="wms-shell screen-PhieuXuat">
 
         <!-- Thanh tiêu đề kiểu ERP hiện đại -->
-        <div class="wms-topbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 no-print">
+        <div class="wms-topbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 no-print">
             <div class="d-flex align-items-center gap-3">
                 <div class="page-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                 <div>
@@ -15,7 +15,7 @@
                         <h1 class="page-title mb-0">Lập phiếu xuất kho</h1>
                         <span class="badge badge-soft-primary">Mẫu 02-VT</span>
                     </div>
-                    <p class="page-subtitle mt-1">Tạo phiếu xuất theo đơn hàng hoặc xuất trực tiếp &bull; Trừ tồn kho tự động theo nguyên tắc FEFO</p>
+                    <p class="page-subtitle mt-1">Xuất lô còn hạn gần nhất trước (FEFO).</p>
                 </div>
             </div>
             <div class="wms-stepper">
@@ -23,7 +23,7 @@
                 <span class="text-dark">Kê khai hàng xuất</span>
                 <i class="fa-solid fa-chevron-right text-muted small"></i>
                 <span class="wms-step-dot wms-step-muted">2</span>
-                <span class="text-muted">Xem trước &amp; Xuất kho</span>
+                <span class="text-muted">Xem trước &amp; xuất kho</span>
             </div>
         </div>
 
@@ -35,34 +35,34 @@
         <asp:Panel ID="pnlNhapLieu" runat="server">
 
             <!-- KHUNG THÔNG TIN CHUNG -->
-            <div class="wms-card mb-4">
+            <div class="wms-card receipt-section">
                 <div class="wms-card-header">
                     <h5 class="section-title">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>Thông Tin Chứng Từ Xuất Kho</span>
+                        <span>Thông tin chứng từ xuất kho</span>
                     </h5>
                     <span class="text-muted small"><span class="text-danger">*</span> Trường bắt buộc</span>
                 </div>
-                <div class="card-body p-4">
-                    <div class="row g-3">
+                <div class="card-body receipt-fields">
+                    <div class="row g-3 receipt-meta">
                         <div class="col-12 col-md-4">
-                            <label class="form-label-wms">Mã Phiếu Xuất <span class="text-danger">*</span></label>
+                            <label class="form-label-wms">Mã phiếu xuất <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-barcode"></i></span>
                                 <asp:TextBox ID="txtMaPhieuXuat" runat="server" CssClass="form-control fw-bold" MaxLength="10" Placeholder="VD: PX01"></asp:TextBox>
                             </div>
-                            <div class="form-text small">Tối đa 10 ký tự: chữ, số, dấu - hoặc _</div>
+                            <div class="form-text small">Tối đa 10 ký tự, gồm chữ, số, - và _</div>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label-wms">Ngày Xuất Kho <span class="text-danger">*</span></label>
+                            <label class="form-label-wms">Ngày xuất kho <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-regular fa-calendar-check"></i></span>
                                 <asp:TextBox ID="txtNgayXuat" runat="server" CssClass="form-control fw-semibold tabular-nums" TextMode="Date"></asp:TextBox>
                             </div>
-                            <div class="form-text small">Không được chọn ngày trong tương lai</div>
+                            <div class="form-text small">Không sau ngày hôm nay</div>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label-wms">Đơn Đặt Hàng Liên Kết</label>
+                            <label class="form-label-wms">Đơn đặt hàng liên kết</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-clipboard-list"></i></span>
                                 <asp:DropDownList ID="ddlDonHang" runat="server" CssClass="form-select">
@@ -72,15 +72,15 @@
                             <div class="form-text small">Chỉ hiện các đơn chưa lập phiếu xuất</div>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label-wms">Nhân Viên Lập Phiếu</label>
+                            <label class="form-label-wms">Nhân viên lập phiếu</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-user-shield"></i></span>
                                 <asp:TextBox ID="txtNhanVien" runat="server" CssClass="form-control readonly-user" ReadOnly="true"></asp:TextBox>
                             </div>
-                            <div class="form-text small">Tự động ghi nhận theo tài khoản phiên làm việc</div>
+                            <div class="form-text small">Theo tài khoản đăng nhập</div>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label-wms">Trạng Thái Thanh Toán <span class="text-danger">*</span></label>
+                            <label class="form-label-wms">Trạng thái thanh toán <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-credit-card"></i></span>
                                 <asp:DropDownList ID="ddlTrangThai" runat="server" CssClass="form-select">
@@ -95,27 +95,27 @@
             </div>
 
             <!-- KHU VỰC CHI TIẾT HÀNG XUẤT -->
-            <div class="wms-card mb-4">
+            <div class="wms-card receipt-section">
                 <div class="wms-card-header">
                     <h5 class="section-title">
                         <i class="fa-solid fa-dolly"></i>
-                        <span>Bảng Kê Chi Tiết Hàng Xuất Kho</span>
+                        <span>Bảng kê chi tiết hàng xuất kho</span>
                     </h5>
                     <span class="badge badge-soft-secondary">Đơn giá tối thiểu: 1.000 VND</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body receipt-fields">
                     <!-- Thanh thêm nhanh dòng hàng -->
-                    <div class="entry-toolbar mb-4">
+                    <div class="entry-toolbar mb-3">
                         <div class="row g-3 align-items-start">
                             <div class="col-12 col-lg-5">
-                                <label class="form-label-wms">Mặt Hàng Xuất <span class="text-danger">*</span></label>
+                                <label class="form-label-wms">Mặt hàng xuất <span class="text-danger">*</span></label>
                                 <asp:DropDownList ID="ddlHangHoa" runat="server" CssClass="form-select" onchange="chonHang()">
                                     <asp:ListItem Text="-- Chọn hàng hóa cần xuất --" Value="" />
                                 </asp:DropDownList>
                                 <div class="form-text small"><span id="soDu" class="fw-semibold text-primary" aria-live="polite">Chỉ tính các lô còn hạn</span></div>
                             </div>
                             <div class="col-6 col-lg-2">
-                                <label class="form-label-wms">Số Lượng <span class="text-danger">*</span></label>
+                                <label class="form-label-wms">Số lượng <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <asp:TextBox ID="txtSoLuongXuat" runat="server" CssClass="form-control text-end fw-semibold" TextMode="Number" min="1" max="1000000" step="1" Placeholder="VD: 5"></asp:TextBox>
                                     <span class="input-group-text">SP</span>
@@ -124,7 +124,7 @@
                             </div>
                             <div class="col-6 col-lg-3">
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <label class="form-label-wms mb-1">Đơn Giá Xuất <span class="text-danger">*</span></label>
+                                    <label class="form-label-wms mb-1">Đơn giá xuất <span class="text-danger">*</span></label>
                                     <div class="d-flex gap-1 mb-1">
                                         <button type="button" class="quick-price-pill" onclick="nhanNhanhGia(1000)" title="Nhân 1.000 VND">&times;1k</button>
                                         <button type="button" class="quick-price-pill" onclick="nhanNhanhGia(10000)" title="Nhân 10.000 VND">&times;10k</button>
@@ -138,7 +138,7 @@
                             </div>
                             <div class="col-12 col-lg-2 d-grid">
                                 <label class="form-label-wms d-none d-lg-block">&nbsp;</label>
-                                <asp:Button ID="btnThemDong" runat="server" Text="+ Thêm dòng" CssClass="btn btn-primary fw-bold py-2 shadow-sm" OnClick="btnThemDong_Click" OnClientClick="return kiemTraDong();" />
+                                <asp:Button ID="btnThemDong" runat="server" Text="+ Thêm dòng" CssClass="btn btn-primary fw-bold py-2" OnClick="btnThemDong_Click" OnClientClick="return kiemTraDong();" />
                             </div>
                         </div>
                     </div>
@@ -152,21 +152,21 @@
                                         <span class="text-muted fw-semibold tabular-nums"><%# Container.DataItemIndex + 1 %></span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="Mã Hàng" ItemStyle-Width="130px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
+                                <asp:TemplateField HeaderText="Mã hàng" ItemStyle-Width="130px" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap">
                                     <ItemTemplate>
                                         <span class="sku-badge"><%# Server.HtmlEncode(Convert.ToString(Eval("MaHangHoa"))) %></span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="Tên Hàng Hóa">
+                                <asp:TemplateField HeaderText="Tên hàng hóa">
                                     <ItemTemplate>
                                         <span class="fw-semibold text-dark"><%# Server.HtmlEncode(Convert.ToString(Eval("TenHangHoa"))) %></span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:BoundField DataField="DonViTinh" HeaderText="ĐVT" />
-                                <asp:BoundField DataField="SoLuongXuat" HeaderText="Số Lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
-                                <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn Giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
-                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành Tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-primary col-nowrap tabular-nums" />
-                                <asp:TemplateField HeaderText="Thao Tác" ItemStyle-Width="90px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
+                                <asp:BoundField DataField="SoLuongXuat" HeaderText="Số lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
+                                <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
+                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-bold text-primary col-nowrap tabular-nums" />
+                                <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="90px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap">
                                     <ItemTemplate>
                                         <asp:LinkButton ID="btnXoaDong" runat="server" CommandName="XoaDong" CommandArgument='<%# Container.DataItemIndex %>' CssClass="btn-action-icon delete" title="Xóa dòng" OnClientClick="return confirm('Xóa dòng hàng này khỏi phiếu xuất?');">
                                             <i class="fa-regular fa-trash-can"></i>
@@ -189,8 +189,8 @@
             </div>
 
             <!-- NÚT XEM TRƯỚC -->
-            <div class="d-flex justify-content-end mb-4">
-                <asp:Button ID="btnXemTruoc" runat="server" Text="Tiếp tục: Xem trước phiếu xuất →" CssClass="btn btn-primary btn-lg px-md-5 shadow-sm fw-bold" OnClick="btnXemTruoc_Click" />
+            <div class="d-flex justify-content-end receipt-next mb-3">
+                <asp:Button ID="btnXemTruoc" runat="server" Text="Xem trước phiếu xuất →" CssClass="btn btn-primary btn-lg px-md-5 fw-bold" OnClick="btnXemTruoc_Click" />
             </div>
 
         </asp:Panel>
@@ -244,12 +244,12 @@
                                 <asp:TemplateField HeaderText="STT" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderStyle-CssClass="text-center col-nowrap" ItemStyle-CssClass="text-center col-nowrap tabular-nums">
                                     <ItemTemplate><%# Container.DataItemIndex + 1 %></ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:BoundField DataField="MaHangHoa" HeaderText="Mã Hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap fw-semibold" />
-                                <asp:BoundField DataField="TenHangHoa" HeaderText="Tên Hàng Hóa" />
+                                <asp:BoundField DataField="MaHangHoa" HeaderText="Mã hàng" HeaderStyle-CssClass="col-nowrap" ItemStyle-CssClass="col-nowrap fw-semibold" />
+                                <asp:BoundField DataField="TenHangHoa" HeaderText="Tên hàng hóa" />
                                 <asp:BoundField DataField="DonViTinh" HeaderText="ĐVT" />
-                                <asp:BoundField DataField="SoLuongXuat" HeaderText="Số Lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
-                                <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn Giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
-                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành Tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
+                                <asp:BoundField DataField="SoLuongXuat" HeaderText="Số lượng" DataFormatString="{0:N0}" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
+                                <asp:BoundField DataField="DonGiaXuat" HeaderText="Đơn giá (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end col-nowrap tabular-nums" />
+                                <asp:BoundField DataField="ThanhTien" HeaderText="Thành tiền (VND)" DataFormatString="{0:N0} VND" ItemStyle-HorizontalAlign="Right" HeaderStyle-HorizontalAlign="Right" HeaderStyle-CssClass="text-end col-nowrap" ItemStyle-CssClass="text-end fw-semibold col-nowrap tabular-nums" />
                             </Columns>
                         </asp:GridView>
                     </div>
@@ -271,7 +271,7 @@
                             <div class="text-muted fst-italic small">(Ký, họ tên)</div>
                         </div>
                         <div class="col-4">
-                            <div class="fw-bold small">Thủ kho / Kế toán</div>
+                            <div class="fw-bold small">Thủ kho / kế toán</div>
                             <div class="text-muted fst-italic small">(Ký, họ tên)</div>
                         </div>
                     </div>
@@ -280,7 +280,7 @@
 
             <div class="d-flex justify-content-end gap-2 mb-4 no-print">
                 <asp:Button ID="btnQuayLai" runat="server" Text="← Quay lại chỉnh sửa" CssClass="btn btn-outline-secondary btn-lg px-4 fw-semibold" OnClick="btnQuayLai_Click" CausesValidation="false" />
-                <asp:Button ID="btnLuuPhieuXuat" runat="server" Text="Xác nhận lập phiếu xuất" CssClass="btn btn-primary btn-lg px-md-5 shadow-sm fw-bold" OnClick="btnLuuPhieuXuat_Click" UseSubmitBehavior="false" OnClientClick="this.disabled = true; this.value = 'Đang lưu...';" />
+                <asp:Button ID="btnLuuPhieuXuat" runat="server" Text="Xác nhận lập phiếu xuất" CssClass="btn btn-primary btn-lg px-md-5 fw-bold" OnClick="btnLuuPhieuXuat_Click" UseSubmitBehavior="false" OnClientClick="this.disabled = true; this.value = 'Đang lưu...';" />
             </div>
         </asp:Panel>
 
